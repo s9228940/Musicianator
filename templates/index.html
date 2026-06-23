@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maestro — Music Theory AI Tutor</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">🎵</div>
+        <h1>Maestro</h1>
+        <p class="tagline">Your AI Music Theory Tutor</p>
+      </div>
+
+      <div class="library-section">
+        <h3>📚 Library</h3>
+        <div id="loading-status" class="status-badge loading">Indexing PDFs…</div>
+        <ul id="pdf-list" class="pdf-list"></ul>
+      </div>
+
+      <div class="suggestions-section">
+        <h3>💡 Try asking</h3>
+        <ul class="suggestions">
+          <li onclick="sendSuggestion(this)">What are the key signatures used in these pieces?</li>
+          <li onclick="sendSuggestion(this)">Explain the chord progression in Take Five</li>
+          <li onclick="sendSuggestion(this)">What is a ii-V-I progression?</li>
+          <li onclick="sendSuggestion(this)">How does jazz harmony differ from classical?</li>
+          <li onclick="sendSuggestion(this)">Explain what a tritone substitution is</li>
+          <li onclick="sendSuggestion(this)">What time signature is Take Five in?</li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="chat-area">
+      <div class="chat-header">
+        <div class="maestro-avatar">🎹</div>
+        <div>
+          <h2>Maestro</h2>
+          <span class="status-dot" id="status-dot"></span>
+          <span id="status-text">Connecting…</span>
+        </div>
+      </div>
+
+      <div class="messages" id="messages">
+        <div class="message assistant">
+          <div class="avatar">🎹</div>
+          <div class="bubble">
+            <p>Hello! I'm <strong>Maestro</strong>, your AI music theory tutor. I've loaded your sheet music library and music theory guides.</p>
+            <p>Ask me anything — about music theory concepts, the pieces in your library, chord progressions, key signatures, rhythm, jazz harmony, and more. Let's make music together! 🎶</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-area">
+        <div class="input-row">
+          <textarea
+            id="user-input"
+            placeholder="Ask about music theory, chords, a specific piece…"
+            rows="1"
+            onkeydown="handleKeydown(event)"
+            oninput="autoResize(this)"
+          ></textarea>
+          <button id="send-btn" onclick="sendMessage()" title="Send">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </div>
+        <p class="input-hint">Press <kbd>Enter</kbd> to send · <kbd>Shift+Enter</kbd> for new line</p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let isReady = false;
+    let conversationHistory = [];
+
+    async function checkStatus() {
+      try {
+        const res = await fetch('/status');
+        const data = await res.json();
+        const dot = document.getElementById('status-dot');
+        const text = document.getElementById('status-text');
+        const badge = document.getElementById('loading-status');
+        const list = document.getElementById('pdf-list');
+
+        if (data.ready) {
+          isReady = true;
+          dot.className = 'status-dot online';
+          text.textContent = `Ready · ${data.chunks} passages indexed`;
+          badge.className = 'status-badge ready';
+          badge.textContent = `✓ ${data.chunks} passages indexed`;
+
+          list.innerHTML = '';
+          data.pdf_names.forEach(name => {
+            const li = document.createElement('li');
+            const clean = name.replace('.pdf', '');
+            li.textContent = clean;
+            li.title = name;
+            list.appendChild(li);
+          });
+        } else {
+          dot.className = 'status-dot loading';
+          text.textContent = data.progress || 'Indexing PDFs…';
+          badge.textContent = data.progress || 'Indexing PDFs…';
+          setTimeout(checkStatus, 2000);
+        }
+      } catch (e) {
+        setTimeout(checkStatus, 3000);
+      }
+    }
+
+    function sendSuggestion(el) {
+      const input = document.getElementById('user-input');
+      input.value = el.textContent;
+      autoResize(input);
+      sendMessage();
+    }
+
+    function autoResize(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+    }
+
+    function handleKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    }
+
+    function appendMessage(role, content) {
+      const messages = document.getElementById('messages');
+      const div = document.createElement('div');
+      div.className = `message ${role}`;
+
+      if (role === 'assistant') {
+        div.innerHTML = `<div class="avatar">🎹</div><div class="bubble"></div>`;
+      } else {
+        div.innerHTML = `<div class="bubble"></div>`;
+      }
+
+      messages.appendChild(div);
+      messages.scrollTop = messages.scrollHeight;
+      return div.querySelector('.bubble');
+    }
+
+    function renderMarkdown(text) {
+      return text
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/^#{1,3}\s+(.+)$/gm, '<strong>$1</strong>')
+        .replace(/\n\n/g, '</p><p>')
+        .replace(/\n/g, '<br>');
+    }
+
+    async function sendMessage() {
+      if (!isReady) {
+        alert('Still indexing your PDFs — please wait a moment!');
+        return;
+      }
+
+      const input = document.getElementById('user-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const sendBtn = document.getElementById('send-btn');
+      sendBtn.disabled = true;
+      input.disabled = true;
+
+      appendMessage('user', text).innerHTML = `<p>${text.replace(/\n/g, '<br>')}</p>`;
+      conversationHistory.push({ role: 'user', content: text });
+
+      input.value = '';
+      input.style.height = 'auto';
+
+      const bubble = appendMessage('assistant', '');
+      bubble.innerHTML = '<span class="typing-dots"><span></span><span></span><span></span></span>';
+
+      try {
+        const res = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: conversationHistory }),
+        });
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let fullText = '';
+        let firstChunk = true;
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const chunk = decoder.decode(value, { stream: true });
+          fullText += chunk;
+
+          if (firstChunk) {
+            bubble.innerHTML = '';
+            firstChunk = false;
+          }
+
+          bubble.innerHTML = `<p>${renderMarkdown(fullText)}</p>`;
+          document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
+        }
+
+        conversationHistory.push({ role: 'assistant', content: fullText });
+      } catch (err) {
+        bubble.innerHTML = '<p class="error">Something went wrong. Please try again.</p>';
+      } finally {
+        sendBtn.disabled = false;
+        input.disabled = false;
+        input.focus();
+      }
+    }
+
+    checkStatus();
+  </script>
+</body>
+</html>
