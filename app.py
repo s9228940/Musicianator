@@ -1,10 +1,14 @@
 import os
 import json
 import threading
+import uuid
+import base64
+import io
 import numpy as np
 from flask import Flask, render_template, request, jsonify, Response, stream_with_context
 from openai import OpenAI
 import pdfplumber
+import pypdfium2 as pdfium
 import glob
 
 app = Flask(__name__)
@@ -19,6 +23,8 @@ indexing_status = {
     "chunks": 0,
     "pdfs": 0,
 }
+
+uploaded_sheets = {}
 
 
 def extract_text_from_pdf(filepath):
@@ -35,6 +41,22 @@ def extract_text_from_pdf(filepath):
     except Exception as e:
         print(f"Error extracting {filepath}: {e}")
     return text_parts
+
+
+def pdf_to_images(filepath, max_pages=6):
+    images = []
+    try:
+        doc = pdfium.PdfDocument(filepath)
+        for i in range(min(len(doc), max_pages)):
+            page = doc[i]
+            bitmap = page.render(scale=2.0)
+            pil_image = bitmap.to_pil()
+            buf = io.BytesIO()
+            pil_image.save(buf, format="JPEG", quality=82)
+            images.append(base64.b64encode(buf.getvalue()).decode("utf-8"))
+    except Exception as e:
+        print(f"PDF to image error: {e}")
+    return images
 
 
 def chunk_text(text, chunk_size=600, overlap=80):
@@ -78,13 +100,11 @@ def load_and_index_pdfs():
 
     pdf_files = sorted(glob.glob("*.pdf"))
     indexing_status["pdfs"] = len(pdf_files)
-    indexing_status["progress"] = f"Extracting text from {len(pdf_files)} PDFs…"
     print(f"Processing {len(pdf_files)} PDFs…")
 
     all_text_parts = []
     for i, pdf_file in enumerate(pdf_files, 1):
         indexing_status["progress"] = f"Reading PDF {i}/{len(pdf_files)}: {os.path.basename(pdf_file)}"
-        print(f"  Extracting: {pdf_file}")
         parts = extract_text_from_pdf(pdf_file)
         all_text_parts.extend(parts)
 
@@ -101,17 +121,13 @@ def load_and_index_pdfs():
     for i in range(0, total, batch_size):
         batch = all_chunks[i : i + batch_size]
         try:
-            response = client.embeddings.create(
-                model="text-embedding-3-small",
-                input=batch,
-            )
+            response = client.embeddings.create(model="text-embedding-3-small", input=batch)
             all_embeddings.extend([item.embedding for item in response.data])
         except Exception as e:
             print(f"Embedding error at batch {i}: {e}")
             continue
         done_count = min(i + batch_size, total)
         indexing_status["progress"] = f"Embedding passages… {done_count}/{total}"
-        print(f"  Embedded {done_count}/{total}")
 
     chunks = all_chunks
     embeddings = all_embeddings
@@ -119,7 +135,6 @@ def load_and_index_pdfs():
     try:
         with open(CACHE_FILE, "w") as f:
             json.dump({"chunks": chunks, "embeddings": embeddings}, f)
-        print("Cache saved.")
     except Exception as e:
         print(f"Cache save failed: {e}")
 
@@ -129,19 +144,14 @@ def load_and_index_pdfs():
     print(f"Done! {len(chunks)} chunks indexed.")
 
 
-def search(query, top_k=6, min_score=0.35):
+def search(query, top_k=6, min_score=0.3):
     if not embeddings:
-        return [], 0.0
-    response = client.embeddings.create(
-        model="text-embedding-3-small",
-        input=[query],
-    )
+        return []
+    response = client.embeddings.create(model="text-embedding-3-small", input=[query])
     query_emb = response.data[0].embedding
     scores = [cosine_similarity(query_emb, emb) for emb in embeddings]
     top_indices = np.argsort(scores)[-top_k:][::-1]
-    results = [(chunks[i], scores[i]) for i in top_indices if scores[i] >= min_score]
-    best_score = scores[top_indices[0]] if len(top_indices) > 0 else 0.0
-    return [chunk for chunk, _ in results], best_score
+    return [chunks[i] for i in top_indices if scores[i] >= min_score]
 
 
 @app.route("/")
@@ -163,44 +173,105 @@ def status():
     )
 
 
+@app.route("/upload", methods=["POST"])
+def upload():
+    if "file" not in request.files:
+        return jsonify({"error": "No file provided"}), 400
+    file = request.files["file"]
+    if not file.filename.lower().endswith(".pdf"):
+        return jsonify({"error": "Only PDF files are supported"}), 400
+
+    tmp_path = f"/tmp/{uuid.uuid4()}_{file.filename}"
+    file.save(tmp_path)
+
+    try:
+        text_parts = extract_text_from_pdf(tmp_path)
+        text = "\n\n".join(text_parts)
+        images = pdf_to_images(tmp_path, max_pages=6)
+        page_count = len(images)
+    except Exception as e:
+        return jsonify({"error": f"Failed to process PDF: {str(e)}"}), 500
+
+    sheet_id = str(uuid.uuid4())
+    uploaded_sheets[sheet_id] = {
+        "filename": file.filename,
+        "text": text,
+        "images": images,
+        "pages": page_count,
+    }
+
+    return jsonify({"sheet_id": sheet_id, "filename": file.filename, "pages": page_count})
+
+
 @app.route("/chat", methods=["POST"])
 def chat():
-    if not indexing_status["done"]:
-        return jsonify({"error": "Still indexing PDFs, please wait…"}), 503
-
     data = request.json
     messages = data.get("messages", [])
+    sheet_id = data.get("sheet_id")
+
     if not messages:
         return jsonify({"error": "No messages provided"}), 400
 
     user_message = messages[-1]["content"]
-    relevant_chunks, best_score = search(user_message)
-    has_context = len(relevant_chunks) > 0
-    context = "\n\n---\n\n".join(relevant_chunks) if has_context else ""
+    relevant_chunks = search(user_message)
+    library_context = "\n\n---\n\n".join(relevant_chunks) if relevant_chunks else "No closely matching library excerpts found."
 
-    context_block = f"RELEVANT EXCERPTS FROM YOUR LIBRARY:\n\n{context}" if has_context else "No closely matching excerpts found in the library for this query."
+    sheet = uploaded_sheets.get(sheet_id) if sheet_id else None
 
-    system_prompt = f"""You are an enthusiastic and knowledgeable music theory teacher and jazz musician named "Maestro". You have a deep library of sheet music and music theory guides, and you also draw on your broad musical expertise to teach students.
+    if sheet:
+        system_prompt = f"""You are Musicianator, an expert AI music theory teacher and musician. The user has uploaded sheet music for you to analyze.
 
 Your teaching style:
-- Clear and approachable for beginners, but precise enough for advanced students
+- Thorough and precise when analyzing sheet music
+- Explain notation, key signatures, time signatures, chord symbols, dynamics, tempo markings, and structure
+- Encouraging and educational
+- Write chord names like Dm7, G7, Cmaj7
+
+The uploaded sheet music is: "{sheet['filename']}" ({sheet['pages']} page(s)).
+{f"Extracted text from the score:{chr(10)}{sheet['text'][:3000]}" if sheet['text'].strip() else ""}
+
+You also have relevant excerpts from the music library:
+{library_context}
+
+Answer any question about the uploaded sheet music. Reference specific measures, symbols, or markings you can see in the score."""
+    else:
+        system_prompt = f"""You are Musicianator, an expert AI music theory teacher and musician. You teach from a curated library of sheet music and music theory guides, and also draw on your broad musical expertise.
+
+Your teaching style:
+- Clear and approachable for beginners, but precise for advanced students
 - Reference specific pieces from the library when relevant
 - Explain the "why" behind musical concepts, not just the "what"
 - Encouraging and passionate about music
 - Write chord names like Dm7, G7, Cmaj7
 
-{context_block}
+Relevant excerpts from your library:
+{library_context}
 
 Instructions:
-- If the library excerpts are relevant, use them directly and cite the source (e.g. "In 'Take Five'…" or "The Music Theory Guide explains…").
-- If the library doesn't cover the topic, draw on your own broad music knowledge and answer fully — just don't pretend it came from the library.
-- Always give complete, educational answers."""
+- Use library excerpts when relevant and cite the source (e.g. "In 'Take Five'…").
+- If the library doesn't cover the topic, draw on your own musical knowledge."""
+
+    api_messages = [{"role": "system", "content": system_prompt}]
+
+    if sheet and sheet["images"]:
+        image_content = [
+            {"type": "text", "text": f"Sheet music uploaded: '{sheet['filename']}' — {sheet['pages']} page(s). Here are the pages:"}
+        ]
+        for img_b64 in sheet["images"]:
+            image_content.append({
+                "type": "image_url",
+                "image_url": {"url": f"data:image/jpeg;base64,{img_b64}", "detail": "high"},
+            })
+        api_messages.append({"role": "user", "content": image_content})
+        api_messages.append({"role": "assistant", "content": f"I can see the sheet music for '{sheet['filename']}'. I'll analyze it and answer your questions!"})
+
+    api_messages.extend(messages)
 
     def generate():
         try:
             response = client.chat.completions.create(
                 model="gpt-4o",
-                messages=[{"role": "system", "content": system_prompt}] + messages,
+                messages=api_messages,
                 stream=True,
                 temperature=0.7,
             )
@@ -214,7 +285,6 @@ Instructions:
     return Response(stream_with_context(generate()), content_type="text/plain; charset=utf-8")
 
 
-# Start indexing in background so the server starts immediately
 threading.Thread(target=load_and_index_pdfs, daemon=True).start()
 
 if __name__ == "__main__":

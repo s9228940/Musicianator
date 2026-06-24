@@ -3,16 +3,59 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Maestro — Music Theory AI Tutor</title>
+  <title>Musicianator — AI Music Tutor</title>
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
   <div class="app">
     <aside class="sidebar">
       <div class="sidebar-header">
-        <div class="logo">🎵</div>
-        <h1>Maestro</h1>
+        <div class="logo">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="38" width="6" height="20" rx="1.5" fill="#60a5fa"/>
+            <rect x="10" y="30" width="6" height="28" rx="1.5" fill="#93c5fd"/>
+            <rect x="18" y="34" width="6" height="24" rx="1.5" fill="#60a5fa"/>
+            <rect x="26" y="26" width="6" height="32" rx="1.5" fill="#93c5fd"/>
+            <rect x="34" y="32" width="6" height="26" rx="1.5" fill="#60a5fa"/>
+            <rect x="7" y="30" width="3" height="18" rx="1" fill="#1e3a8a"/>
+            <rect x="23" y="26" width="3" height="22" rx="1" fill="#1e3a8a"/>
+            <rect x="39" y="32" width="3" height="16" rx="1" fill="#1e3a8a"/>
+            <path d="M44 36 C44 28 50 20 56 18 C52 22 51 28 53 32 C55 36 52 42 48 42 C45.5 42 44 39.5 44 36Z" fill="#bfdbfe" stroke="#60a5fa" stroke-width="1"/>
+            <path d="M53 32 C55 30 58 30 60 32 C58 34 55 34 53 32Z" fill="#60a5fa"/>
+            <line x1="44" y1="36" x2="44" y2="58" stroke="#93c5fd" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="44" cy="56" r="3" fill="#60a5fa"/>
+            <line x1="44" y1="46" x2="48" y2="44" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1>Musicianator</h1>
         <p class="tagline">Your AI Music Theory Tutor</p>
+      </div>
+
+      <div class="upload-section">
+        <h3>🎼 Upload Sheet Music</h3>
+        <div class="upload-zone" id="upload-zone">
+          <input type="file" id="file-input" accept=".pdf" style="display:none" onchange="handleFileSelect(event)" />
+          <div class="upload-content" onclick="document.getElementById('file-input').click()">
+            <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <p>Click or drag a PDF here</p>
+            <span>Sheet music · PDF only</span>
+          </div>
+        </div>
+        <div id="upload-status" class="upload-status hidden"></div>
+        <div id="sheet-info" class="sheet-info hidden">
+          <div class="sheet-card">
+            <span class="sheet-icon">🎵</span>
+            <div class="sheet-details">
+              <strong id="sheet-name"></strong>
+              <span id="sheet-pages"></span>
+            </div>
+            <button onclick="clearSheet()" title="Remove">✕</button>
+          </div>
+        </div>
       </div>
 
       <div class="library-section">
@@ -24,32 +67,60 @@
       <div class="suggestions-section">
         <h3>💡 Try asking</h3>
         <ul class="suggestions">
-          <li onclick="sendSuggestion(this)">What are the key signatures used in these pieces?</li>
+          <li onclick="sendSuggestion(this)">What are the key signatures in these pieces?</li>
           <li onclick="sendSuggestion(this)">Explain the chord progression in Take Five</li>
           <li onclick="sendSuggestion(this)">What is a ii-V-I progression?</li>
           <li onclick="sendSuggestion(this)">How does jazz harmony differ from classical?</li>
           <li onclick="sendSuggestion(this)">Explain what a tritone substitution is</li>
-          <li onclick="sendSuggestion(this)">What time signature is Take Five in?</li>
+          <li onclick="sendSuggestion(this)">Analyze the uploaded sheet music</li>
         </ul>
       </div>
     </aside>
 
     <main class="chat-area">
       <div class="chat-header">
-        <div class="maestro-avatar">🎹</div>
+        <div class="maestro-avatar">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="24" width="4" height="12" rx="1" fill="#60a5fa"/>
+            <rect x="9" y="19" width="4" height="17" rx="1" fill="#93c5fd"/>
+            <rect x="15" y="22" width="4" height="14" rx="1" fill="#60a5fa"/>
+            <rect x="21" y="16" width="4" height="20" rx="1" fill="#93c5fd"/>
+            <rect x="8" y="19" width="2" height="11" rx="0.5" fill="#1e3a8a"/>
+            <rect x="20" y="16" width="2" height="14" rx="0.5" fill="#1e3a8a"/>
+            <path d="M27 22 C27 17 31 12 35 11 C33 14 32.5 17 34 20 C35 22 33 26 30 26 C28.2 26 27 24.3 27 22Z" fill="#bfdbfe" stroke="#60a5fa" stroke-width="0.8"/>
+            <line x1="27" y1="22" x2="27" y2="36" stroke="#93c5fd" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="27" cy="35" r="2" fill="#60a5fa"/>
+          </svg>
+        </div>
         <div>
-          <h2>Maestro</h2>
-          <span class="status-dot" id="status-dot"></span>
-          <span id="status-text">Connecting…</span>
+          <h2>Musicianator</h2>
+          <div class="header-status">
+            <span class="status-dot" id="status-dot"></span>
+            <span id="status-text">Connecting…</span>
+          </div>
+        </div>
+        <div id="active-sheet-badge" class="active-sheet-badge hidden">
+          <span>🎵</span>
+          <span id="active-sheet-name">Sheet loaded</span>
         </div>
       </div>
 
       <div class="messages" id="messages">
         <div class="message assistant">
-          <div class="avatar">🎹</div>
+          <div class="avatar">
+            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="17" width="3" height="9" rx="0.8" fill="#60a5fa"/>
+              <rect x="7" y="13" width="3" height="13" rx="0.8" fill="#93c5fd"/>
+              <rect x="12" y="15" width="3" height="11" rx="0.8" fill="#60a5fa"/>
+              <rect x="6.5" y="13" width="1.5" height="8" rx="0.5" fill="#1e3a8a"/>
+              <path d="M18 14 C18 11 20.5 8 23 7 C21.5 9 21.5 11 22.5 13 C23 14 22 16.5 20 16.5 C18.8 16.5 18 15.5 18 14Z" fill="#bfdbfe" stroke="#60a5fa" stroke-width="0.6"/>
+              <line x1="18" y1="14" x2="18" y2="24" stroke="#93c5fd" stroke-width="1.2" stroke-linecap="round"/>
+              <circle cx="18" cy="23.5" r="1.5" fill="#60a5fa"/>
+            </svg>
+          </div>
           <div class="bubble">
-            <p>Hello! I'm <strong>Maestro</strong>, your AI music theory tutor. I've loaded your sheet music library and music theory guides.</p>
-            <p>Ask me anything — about music theory concepts, the pieces in your library, chord progressions, key signatures, rhythm, jazz harmony, and more. Let's make music together! 🎶</p>
+            <p>Hello! I'm <strong>Musicianator</strong>, your AI music theory tutor. I've loaded your sheet music library and music theory guides.</p>
+            <p>You can also <strong>upload your own sheet music</strong> (PDF) using the panel on the left — I'll analyze it and answer any questions about the notation, chords, key, rhythm, and more. 🎶</p>
           </div>
         </div>
       </div>
@@ -58,7 +129,7 @@
         <div class="input-row">
           <textarea
             id="user-input"
-            placeholder="Ask about music theory, chords, a specific piece…"
+            placeholder="Ask about music theory, a specific piece, or your uploaded sheet music…"
             rows="1"
             onkeydown="handleKeydown(event)"
             oninput="autoResize(this)"
@@ -78,6 +149,8 @@
   <script>
     let isReady = false;
     let conversationHistory = [];
+    let activeSheetId = null;
+    let activeSheetName = null;
 
     async function checkStatus() {
       try {
@@ -98,13 +171,12 @@
           list.innerHTML = '';
           data.pdf_names.forEach(name => {
             const li = document.createElement('li');
-            const clean = name.replace('.pdf', '');
-            li.textContent = clean;
+            li.textContent = name.replace('.pdf', '');
             li.title = name;
             list.appendChild(li);
           });
         } else {
-          dot.className = 'status-dot loading';
+          dot.className = 'status-dot loading-dot';
           text.textContent = data.progress || 'Indexing PDFs…';
           badge.textContent = data.progress || 'Indexing PDFs…';
           setTimeout(checkStatus, 2000);
@@ -112,6 +184,70 @@
       } catch (e) {
         setTimeout(checkStatus, 3000);
       }
+    }
+
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (file) uploadFile(file);
+    }
+
+    const uploadZone = document.getElementById('upload-zone');
+    uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+    uploadZone.addEventListener('drop', e => {
+      e.preventDefault();
+      uploadZone.classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (file && file.name.endsWith('.pdf')) uploadFile(file);
+    });
+
+    async function uploadFile(file) {
+      const statusEl = document.getElementById('upload-status');
+      const sheetInfo = document.getElementById('sheet-info');
+
+      statusEl.className = 'upload-status loading';
+      statusEl.textContent = `Uploading "${file.name}"…`;
+
+      const formData = new FormData();
+      formData.append('file', file);
+
+      try {
+        const res = await fetch('/upload', { method: 'POST', body: formData });
+        const data = await res.json();
+
+        if (data.error) {
+          statusEl.className = 'upload-status error';
+          statusEl.textContent = `Error: ${data.error}`;
+          return;
+        }
+
+        activeSheetId = data.sheet_id;
+        activeSheetName = data.filename;
+        conversationHistory = [];
+
+        document.getElementById('sheet-name').textContent = data.filename.replace('.pdf', '');
+        document.getElementById('sheet-pages').textContent = `${data.pages} page${data.pages !== 1 ? 's' : ''} loaded`;
+        sheetInfo.classList.remove('hidden');
+        statusEl.className = 'upload-status hidden';
+
+        const badge = document.getElementById('active-sheet-badge');
+        document.getElementById('active-sheet-name').textContent = data.filename.replace('.pdf', '');
+        badge.classList.remove('hidden');
+
+        appendMessage('assistant', '').innerHTML = `<p>I've loaded <strong>${data.filename.replace('.pdf','')}</strong> (${data.pages} page${data.pages!==1?'s':''}). Ask me anything about it — the key, time signature, chord symbols, dynamics, structure, or anything else you see in the score!</p>`;
+      } catch (err) {
+        statusEl.className = 'upload-status error';
+        statusEl.textContent = 'Upload failed. Please try again.';
+      }
+    }
+
+    function clearSheet() {
+      activeSheetId = null;
+      activeSheetName = null;
+      conversationHistory = [];
+      document.getElementById('sheet-info').classList.add('hidden');
+      document.getElementById('active-sheet-badge').classList.add('hidden');
+      document.getElementById('file-input').value = '';
     }
 
     function sendSuggestion(el) {
@@ -127,10 +263,7 @@
     }
 
     function handleKeydown(e) {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        sendMessage();
-      }
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
     }
 
     function appendMessage(role, content) {
@@ -139,7 +272,7 @@
       div.className = `message ${role}`;
 
       if (role === 'assistant') {
-        div.innerHTML = `<div class="avatar">🎹</div><div class="bubble"></div>`;
+        div.innerHTML = `<div class="avatar"><svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="17" width="3" height="9" rx="0.8" fill="#60a5fa"/><rect x="7" y="13" width="3" height="13" rx="0.8" fill="#93c5fd"/><rect x="12" y="15" width="3" height="11" rx="0.8" fill="#60a5fa"/><rect x="6.5" y="13" width="1.5" height="8" rx="0.5" fill="#1e3a8a"/><path d="M18 14 C18 11 20.5 8 23 7 C21.5 9 21.5 11 22.5 13 C23 14 22 16.5 20 16.5 C18.8 16.5 18 15.5 18 14Z" fill="#bfdbfe" stroke="#60a5fa" stroke-width="0.6"/><line x1="18" y1="14" x2="18" y2="24" stroke="#93c5fd" stroke-width="1.2" stroke-linecap="round"/><circle cx="18" cy="23.5" r="1.5" fill="#60a5fa"/></svg></div><div class="bubble"></div>`;
       } else {
         div.innerHTML = `<div class="bubble"></div>`;
       }
@@ -160,11 +293,6 @@
     }
 
     async function sendMessage() {
-      if (!isReady) {
-        alert('Still indexing your PDFs — please wait a moment!');
-        return;
-      }
-
       const input = document.getElementById('user-input');
       const text = input.value.trim();
       if (!text) return;
@@ -183,10 +311,13 @@
       bubble.innerHTML = '<span class="typing-dots"><span></span><span></span><span></span></span>';
 
       try {
+        const body = { messages: conversationHistory };
+        if (activeSheetId) body.sheet_id = activeSheetId;
+
         const res = await fetch('/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ messages: conversationHistory }),
+          body: JSON.stringify(body),
         });
 
         const reader = res.body.getReader();
@@ -197,14 +328,8 @@
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
-          const chunk = decoder.decode(value, { stream: true });
-          fullText += chunk;
-
-          if (firstChunk) {
-            bubble.innerHTML = '';
-            firstChunk = false;
-          }
-
+          fullText += decoder.decode(value, { stream: true });
+          if (firstChunk) { bubble.innerHTML = ''; firstChunk = false; }
           bubble.innerHTML = `<p>${renderMarkdown(fullText)}</p>`;
           document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
         }
