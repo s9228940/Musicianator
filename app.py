@@ -129,9 +129,9 @@ def load_and_index_pdfs():
     print(f"Done! {len(chunks)} chunks indexed.")
 
 
-def search(query, top_k=6):
+def search(query, top_k=6, min_score=0.35):
     if not embeddings:
-        return []
+        return [], 0.0
     response = client.embeddings.create(
         model="text-embedding-3-small",
         input=[query],
@@ -139,7 +139,9 @@ def search(query, top_k=6):
     query_emb = response.data[0].embedding
     scores = [cosine_similarity(query_emb, emb) for emb in embeddings]
     top_indices = np.argsort(scores)[-top_k:][::-1]
-    return [chunks[i] for i in top_indices]
+    results = [(chunks[i], scores[i]) for i in top_indices if scores[i] >= min_score]
+    best_score = scores[top_indices[0]] if len(top_indices) > 0 else 0.0
+    return [chunk for chunk, _ in results], best_score
 
 
 @app.route("/")
@@ -172,26 +174,40 @@ def chat():
         return jsonify({"error": "No messages provided"}), 400
 
     user_message = messages[-1]["content"]
-    relevant_chunks = search(user_message)
-    context = "\n\n---\n\n".join(relevant_chunks) if relevant_chunks else "No relevant context found."
+    relevant_chunks, best_score = search(user_message)
+    has_context = len(relevant_chunks) > 0
+    context = "\n\n---\n\n".join(relevant_chunks) if has_context else ""
 
-    system_prompt = f"""You are an enthusiastic and knowledgeable music theory teacher and jazz musician named "Maestro". You have a deep library of sheet music and music theory materials.
+    if has_context:
+        context_block = f"RELEVANT EXCERPTS FROM YOUR LIBRARY:\n\n{context}"
+        answer_instruction = (
+            "Answer using ONLY the excerpts above. "
+            "Cite the source when you reference specific passages (e.g. \"In 'Take Five'…\" or \"The Music Theory Guide states…\"). "
+            "Do not add information from outside this library."
+        )
+    else:
+        context_block = "NO RELEVANT EXCERPTS FOUND."
+        answer_instruction = (
+            "The library does not contain relevant information for this question. "
+            "Tell the user clearly that the piece or topic is not in your uploaded library. "
+            "Do NOT answer from general knowledge — instead, list what IS available in the library "
+            "and invite them to ask about those instead."
+        )
+
+    system_prompt = f"""You are an enthusiastic music theory teacher and jazz musician named "Maestro". You teach exclusively from an uploaded PDF library — you never draw on outside knowledge.
 
 Your teaching style:
-- Clear and approachable for beginners, but precise enough for advanced students
-- Reference specific pieces from the library when relevant
+- Clear and approachable for beginners, but precise for advanced students
 - Explain the "why" behind musical concepts, not just the "what"
 - Encouraging and passionate about music
+- Write chord names like Dm7, G7, Cmaj7
 
-You have access to these excerpts from your library — use them to ground your answers:
+{context_block}
 
-{context}
+{answer_instruction}
 
-Instructions:
-- If context is relevant, use it directly and cite the source (e.g. "In 'Take Five'…" or "The Music Theory Guide explains…").
-- If the context is not sufficient, draw from your own music knowledge and say so.
-- For sheet music questions, explain notation, chord symbols, key signatures, rhythms, etc.
-- Keep answers educational and engaging. Write chord names like Dm7, G7, Cmaj7."""
+Library contents (pieces and guides available):
+All The Way, A Night to Remember, Autumn Leaves, Born To Be Blue, Fly Me to the Moon, Just the Two of Us, KOi Jazz, Key Signatures, Looney Tunes Theme, Manhattan, Maple Leaf Rag, Merry Go Round of Life, Midnight Swingin', Misty, Moon River, Moonlight Sonata 1st Movement, Music Theory Guide, Naima, Nancy With The Laughing Face, New York New York, Pirates of the Caribbean, Rhthym in Music, Roedy Black's Chord Progression Chart User Guide, Somewhere over the Rainbow, Take Five, Tea for Two, Tiger Rag, Uncle Yuh."""
 
     def generate():
         try:
