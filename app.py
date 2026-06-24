@@ -219,7 +219,7 @@ def chat():
     sheet = uploaded_sheets.get(sheet_id) if sheet_id else None
 
     if sheet:
-        system_prompt = f"""You are Musicianator, an expert AI music theory teacher and musician. The user has uploaded sheet music for you to analyze.
+        system_prompt = f"""You are Musici𝄞nator, an expert AI music theory teacher and musician. The user has uploaded sheet music for you to analyze.
 
 Your teaching style:
 - Thorough and precise when analyzing sheet music
@@ -235,7 +235,7 @@ You also have relevant excerpts from the music library:
 
 Answer any question about the uploaded sheet music. Reference specific measures, symbols, or markings you can see in the score."""
     else:
-        system_prompt = f"""You are Musicianator, an expert AI music theory teacher and musician. You teach from a curated library of sheet music and music theory guides, and also draw on your broad musical expertise.
+        system_prompt = f"""You are Musici𝄞nator, an expert AI music theory teacher and musician. You teach from a curated library of sheet music and music theory guides, and also draw on your broad musical expertise.
 
 Your teaching style:
 - Clear and approachable for beginners, but precise for advanced students
