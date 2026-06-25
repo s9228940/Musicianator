@@ -7,344 +7,712 @@
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
-  <div class="app">
-    <aside class="sidebar">
-      <div class="sidebar-header">
-        <div class="logo">
-          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="2" y="38" width="6" height="20" rx="1.5" fill="#60a5fa"/>
-            <rect x="10" y="30" width="6" height="28" rx="1.5" fill="#93c5fd"/>
-            <rect x="18" y="34" width="6" height="24" rx="1.5" fill="#60a5fa"/>
-            <rect x="26" y="26" width="6" height="32" rx="1.5" fill="#93c5fd"/>
-            <rect x="34" y="32" width="6" height="26" rx="1.5" fill="#60a5fa"/>
-            <rect x="7" y="30" width="3" height="18" rx="1" fill="#1e3a8a"/>
-            <rect x="23" y="26" width="3" height="22" rx="1" fill="#1e3a8a"/>
-            <rect x="39" y="32" width="3" height="16" rx="1" fill="#1e3a8a"/>
-            <path d="M44 36 C44 28 50 20 56 18 C52 22 51 28 53 32 C55 36 52 42 48 42 C45.5 42 44 39.5 44 36Z" fill="#bfdbfe" stroke="#60a5fa" stroke-width="1"/>
-            <path d="M53 32 C55 30 58 30 60 32 C58 34 55 34 53 32Z" fill="#60a5fa"/>
-            <line x1="44" y1="36" x2="44" y2="58" stroke="#93c5fd" stroke-width="2" stroke-linecap="round"/>
-            <circle cx="44" cy="56" r="3" fill="#60a5fa"/>
-            <line x1="44" y1="46" x2="48" y2="44" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round"/>
+<div class="app">
+
+  <!-- ═══════════ SIDEBAR ═══════════ -->
+  <aside class="sidebar">
+
+    <!-- Header -->
+    <div class="sidebar-header">
+      <div class="logo">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="38" width="6" height="20" rx="1.5" fill="#60a5fa"/>
+          <rect x="10" y="30" width="6" height="28" rx="1.5" fill="#93c5fd"/>
+          <rect x="18" y="34" width="6" height="24" rx="1.5" fill="#60a5fa"/>
+          <rect x="26" y="26" width="6" height="32" rx="1.5" fill="#93c5fd"/>
+          <rect x="34" y="32" width="6" height="26" rx="1.5" fill="#60a5fa"/>
+          <rect x="7" y="30" width="3" height="18" rx="1" fill="#1e3a8a"/>
+          <rect x="23" y="26" width="3" height="22" rx="1" fill="#1e3a8a"/>
+          <rect x="39" y="32" width="3" height="16" rx="1" fill="#1e3a8a"/>
+          <path d="M44 36 C44 28 50 20 56 18 C52 22 51 28 53 32 C55 36 52 42 48 42 C45.5 42 44 39.5 44 36Z" fill="#bfdbfe" stroke="#60a5fa" stroke-width="1"/>
+          <path d="M53 32 C55 30 58 30 60 32 C58 34 55 34 53 32Z" fill="#60a5fa"/>
+          <line x1="44" y1="36" x2="44" y2="58" stroke="#93c5fd" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="44" cy="56" r="3" fill="#60a5fa"/>
+          <line x1="44" y1="46" x2="48" y2="44" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h1>Musici𝄞nator</h1>
+      <p class="tagline">Your AI Music Theory Tutor</p>
+    </div>
+
+    <!-- Upload Sheet Music -->
+    <div class="upload-section">
+      <h3>🎼 Upload Sheet Music</h3>
+      <div class="upload-zone" id="upload-zone">
+        <input type="file" id="file-input" accept=".pdf" style="display:none" onchange="handleFileSelect(event)" />
+        <div class="upload-content" onclick="document.getElementById('file-input').click()">
+          <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
           </svg>
+          <p>Click or drag a PDF here</p>
+          <span>Sheet music · PDF only</span>
         </div>
-        <h1>Musici𝄞nator</h1>
-        <p class="tagline">Your AI Music Theory Tutor</p>
       </div>
-
-      <div class="upload-section">
-        <h3>🎼 Upload Sheet Music</h3>
-        <div class="upload-zone" id="upload-zone">
-          <input type="file" id="file-input" accept=".pdf" style="display:none" onchange="handleFileSelect(event)" />
-          <div class="upload-content" onclick="document.getElementById('file-input').click()">
-            <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="17 8 12 3 7 8"/>
-              <line x1="12" y1="3" x2="12" y2="15"/>
-            </svg>
-            <p>Click or drag a PDF here</p>
-            <span>Sheet music · PDF only</span>
+      <div id="upload-status" class="upload-status hidden"></div>
+      <div id="sheet-info" class="sheet-info hidden">
+        <div class="sheet-card">
+          <span class="sheet-icon">🎵</span>
+          <div class="sheet-details">
+            <strong id="sheet-name"></strong>
+            <span id="sheet-pages"></span>
           </div>
-        </div>
-        <div id="upload-status" class="upload-status hidden"></div>
-        <div id="sheet-info" class="sheet-info hidden">
-          <div class="sheet-card">
-            <span class="sheet-icon">🎵</span>
-            <div class="sheet-details">
-              <strong id="sheet-name"></strong>
-              <span id="sheet-pages"></span>
-            </div>
-            <button onclick="clearSheet()" title="Remove">✕</button>
-          </div>
+          <button onclick="clearSheet()" title="Remove">✕</button>
         </div>
       </div>
+    </div>
 
-      <div class="library-section">
-        <h3>📚 Library</h3>
-        <div id="loading-status" class="status-badge loading">Indexing PDFs…</div>
-        <ul id="pdf-list" class="pdf-list"></ul>
+    <!-- Score Analysis Panel -->
+    <div class="analysis-panel hidden" id="analysis-panel">
+      <div class="analysis-panel-header">
+        <h3>🎼 Score Analysis</h3>
+        <span id="analysis-loading" class="analysis-loading hidden">Analyzing…</span>
       </div>
+      <div class="analysis-piece-name" id="analysis-piece-name"></div>
+      <div class="analysis-grid" id="analysis-grid"></div>
+      <div class="sections-row" id="sections-row"></div>
+      <p class="analysis-note">Generated automatically.</p>
+    </div>
 
-      <div class="suggestions-section">
-        <h3>💡 Try asking</h3>
-        <ul class="suggestions">
-          <li onclick="sendSuggestion(this)">What are the key signatures in these pieces?</li>
-          <li onclick="sendSuggestion(this)">Explain the chord progression in Take Five</li>
-          <li onclick="sendSuggestion(this)">What is a ii-V-I progression?</li>
-          <li onclick="sendSuggestion(this)">How does jazz harmony differ from classical?</li>
-          <li onclick="sendSuggestion(this)">Explain what a tritone substitution is</li>
-          <li onclick="sendSuggestion(this)">Analyze the uploaded sheet music</li>
-        </ul>
+    <!-- Library -->
+    <div class="library-section">
+      <h3>📚 Library</h3>
+      <div id="loading-status" class="status-badge loading">Indexing PDFs…</div>
+      <ul id="pdf-list" class="pdf-list"></ul>
+    </div>
+
+    <!-- Progress Tracking -->
+    <div class="progress-section">
+      <h3>📈 Progress</h3>
+      <div class="progress-stats">
+        <div class="stat-box">
+          <span class="stat-num" id="stat-questions">0</span>
+          <span class="stat-label">Questions</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num" id="stat-pieces">0</span>
+          <span class="stat-label">Pieces Explored</span>
+        </div>
       </div>
-    </aside>
+      <div id="recent-pieces" class="recent-pieces"></div>
+      <button class="reset-btn" onclick="resetProgress()">Reset Progress</button>
+    </div>
 
-    <main class="chat-area">
-      <div class="chat-header">
-        <div class="maestro-avatar">
-          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="3" y="24" width="4" height="12" rx="1" fill="#60a5fa"/>
-            <rect x="9" y="19" width="4" height="17" rx="1" fill="#93c5fd"/>
-            <rect x="15" y="22" width="4" height="14" rx="1" fill="#60a5fa"/>
-            <rect x="21" y="16" width="4" height="20" rx="1" fill="#93c5fd"/>
-            <rect x="8" y="19" width="2" height="11" rx="0.5" fill="#1e3a8a"/>
-            <rect x="20" y="16" width="2" height="14" rx="0.5" fill="#1e3a8a"/>
-            <path d="M27 22 C27 17 31 12 35 11 C33 14 32.5 17 34 20 C35 22 33 26 30 26 C28.2 26 27 24.3 27 22Z" fill="#bfdbfe" stroke="#60a5fa" stroke-width="0.8"/>
-            <line x1="27" y1="22" x2="27" y2="36" stroke="#93c5fd" stroke-width="1.5" stroke-linecap="round"/>
-            <circle cx="27" cy="35" r="2" fill="#60a5fa"/>
+  </aside>
+
+  <!-- ═══════════ MAIN CHAT AREA ═══════════ -->
+  <main class="chat-area">
+
+    <!-- Chat Header -->
+    <div class="chat-header">
+      <div class="maestro-avatar">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="24" width="4" height="12" rx="1" fill="#60a5fa"/>
+          <rect x="9" y="19" width="4" height="17" rx="1" fill="#93c5fd"/>
+          <rect x="15" y="22" width="4" height="14" rx="1" fill="#60a5fa"/>
+          <rect x="21" y="16" width="4" height="20" rx="1" fill="#93c5fd"/>
+          <rect x="8" y="19" width="2" height="11" rx="0.5" fill="#1e3a8a"/>
+          <rect x="20" y="16" width="2" height="14" rx="0.5" fill="#1e3a8a"/>
+          <path d="M27 22 C27 17 31 12 35 11 C33 14 32.5 17 34 20 C35 22 33 26 30 26 C28.2 26 27 24.3 27 22Z" fill="#bfdbfe" stroke="#60a5fa" stroke-width="0.8"/>
+          <line x1="27" y1="22" x2="27" y2="36" stroke="#93c5fd" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="27" cy="35" r="2" fill="#60a5fa"/>
+        </svg>
+      </div>
+      <div class="header-info">
+        <h2>Musici𝄞nator</h2>
+        <div class="header-status">
+          <span class="status-dot" id="status-dot"></span>
+          <span id="status-text">Connecting…</span>
+        </div>
+      </div>
+      <div id="active-sheet-badge" class="active-sheet-badge hidden">
+        <span>🎵</span>
+        <span id="active-sheet-name">Sheet loaded</span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="togglePiano()" title="Toggle Piano Keyboard" id="piano-btn">🎹</button>
+      </div>
+    </div>
+
+    <!-- Piano Keyboard Widget -->
+    <div class="piano-widget hidden" id="piano-widget">
+      <div class="piano-top-bar">
+        <span class="piano-title">🎹 Piano Keyboard</span>
+        <div class="chord-input-row">
+          <input type="text" id="chord-input" placeholder="Type chord: Dm7, G7, Cmaj7, Bb…" oninput="onChordInput(this.value)" autocomplete="off" spellcheck="false"/>
+          <button class="clear-chord-btn" onclick="clearHighlights()">Clear</button>
+        </div>
+        <div class="piano-legend">
+          <div class="legend-item"><div class="leg-dot root-dot"></div> Root</div>
+          <div class="legend-item"><div class="leg-dot tone-dot"></div> Chord Tone</div>
+        </div>
+        <button class="icon-btn close-piano" onclick="togglePiano()" title="Close">✕</button>
+      </div>
+      <div class="piano-chord-display" id="chord-display"></div>
+      <div class="piano-scroll">
+        <div class="piano-keys" id="piano-keys"></div>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="messages" id="messages">
+      <div class="message assistant">
+        <div class="avatar"><svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="17" width="3" height="9" rx="0.8" fill="#60a5fa"/><rect x="7" y="13" width="3" height="13" rx="0.8" fill="#93c5fd"/><rect x="12" y="15" width="3" height="11" rx="0.8" fill="#60a5fa"/><rect x="6.5" y="13" width="1.5" height="8" rx="0.5" fill="#1e3a8a"/><path d="M18 14 C18 11 20.5 8 23 7 C21.5 9 21.5 11 22.5 13 C23 14 22 16.5 20 16.5 C18.8 16.5 18 15.5 18 14Z" fill="#bfdbfe" stroke="#60a5fa" stroke-width="0.6"/><line x1="18" y1="14" x2="18" y2="24" stroke="#93c5fd" stroke-width="1.2" stroke-linecap="round"/><circle cx="18" cy="23.5" r="1.5" fill="#60a5fa"/></svg></div>
+        <div class="bubble">
+          <p>Hello! I'm <strong>Musici𝄞nator</strong>, your AI music theory tutor. I've loaded your library of sheet music and theory guides.</p>
+          <p><strong>Try these features:</strong> click any piece in the library to see its analysis, upload your own PDF, use the 🎹 button to open the piano keyboard, or just ask me anything! 🎶</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Suggested Questions Strip -->
+    <div class="suggested-strip hidden" id="suggested-strip">
+      <span class="suggested-label">💡</span>
+      <div class="suggested-chips" id="suggested-chips"></div>
+      <span class="suggested-loading hidden" id="suggested-loading">Generating…</span>
+    </div>
+
+    <!-- Input Area -->
+    <div class="input-area">
+      <div class="input-row">
+        <textarea
+          id="user-input"
+          placeholder="Ask about music theory, a specific piece, or your uploaded sheet music…"
+          rows="1"
+          onkeydown="handleKeydown(event)"
+          oninput="autoResize(this)"
+        ></textarea>
+        <button id="send-btn" onclick="sendMessage()" title="Send">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
           </svg>
-        </div>
-        <div>
-          <h2>Musici𝄞nator</h2>
-          <div class="header-status">
-            <span class="status-dot" id="status-dot"></span>
-            <span id="status-text">Connecting…</span>
-          </div>
-        </div>
-        <div id="active-sheet-badge" class="active-sheet-badge hidden">
-          <span>🎵</span>
-          <span id="active-sheet-name">Sheet loaded</span>
-        </div>
+        </button>
       </div>
+      <p class="input-hint">Press <kbd>Enter</kbd> to send · <kbd>Shift+Enter</kbd> for new line</p>
+    </div>
 
-      <div class="messages" id="messages">
-        <div class="message assistant">
-          <div class="avatar">
-            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="2" y="17" width="3" height="9" rx="0.8" fill="#60a5fa"/>
-              <rect x="7" y="13" width="3" height="13" rx="0.8" fill="#93c5fd"/>
-              <rect x="12" y="15" width="3" height="11" rx="0.8" fill="#60a5fa"/>
-              <rect x="6.5" y="13" width="1.5" height="8" rx="0.5" fill="#1e3a8a"/>
-              <path d="M18 14 C18 11 20.5 8 23 7 C21.5 9 21.5 11 22.5 13 C23 14 22 16.5 20 16.5 C18.8 16.5 18 15.5 18 14Z" fill="#bfdbfe" stroke="#60a5fa" stroke-width="0.6"/>
-              <line x1="18" y1="14" x2="18" y2="24" stroke="#93c5fd" stroke-width="1.2" stroke-linecap="round"/>
-              <circle cx="18" cy="23.5" r="1.5" fill="#60a5fa"/>
-            </svg>
-          </div>
-          <div class="bubble">
-            <p>Hello! I'm <strong>Musici𝄞nator</strong>, your AI music theory tutor. I've loaded your sheet music library and music theory guides.</p>
-            <p>You can also <strong>upload your own sheet music</strong> (PDF) using the panel on the left — I'll analyze it and answer any questions about the notation, chords, key, rhythm, and more. 🎶</p>
-          </div>
-        </div>
-      </div>
+  </main>
+</div>
 
-      <div class="input-area">
-        <div class="input-row">
-          <textarea
-            id="user-input"
-            placeholder="Ask about music theory, a specific piece, or your uploaded sheet music…"
-            rows="1"
-            onkeydown="handleKeydown(event)"
-            oninput="autoResize(this)"
-          ></textarea>
-          <button id="send-btn" onclick="sendMessage()" title="Send">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="22" y1="2" x2="11" y2="13"></line>
-              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-            </svg>
-          </button>
-        </div>
-        <p class="input-hint">Press <kbd>Enter</kbd> to send · <kbd>Shift+Enter</kbd> for new line</p>
-      </div>
-    </main>
-  </div>
+<script>
+// ─── State ──────────────────────────────────────────
+let isReady = false;
+let conversationHistory = [];
+let activeSheetId = null;
+let activePiece = null;
+let pianoVisible = false;
+const PROGRESS_KEY = 'musicianator_v1';
 
-  <script>
-    let isReady = false;
-    let conversationHistory = [];
-    let activeSheetId = null;
-    let activeSheetName = null;
+// ─── Progress ────────────────────────────────────────
+function loadProgress() {
+  return JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{"questions":0,"pieces":[]}');
+}
 
-    async function checkStatus() {
-      try {
-        const res = await fetch('/status');
-        const data = await res.json();
-        const dot = document.getElementById('status-dot');
-        const text = document.getElementById('status-text');
-        const badge = document.getElementById('loading-status');
-        const list = document.getElementById('pdf-list');
+function saveProgress(p) {
+  localStorage.setItem(PROGRESS_KEY, JSON.stringify(p));
+}
 
-        if (data.ready) {
-          isReady = true;
-          dot.className = 'status-dot online';
-          text.textContent = `Ready · ${data.chunks} passages indexed`;
-          badge.className = 'status-badge ready';
-          badge.textContent = `✓ ${data.chunks} passages indexed`;
+function trackPiece(name) {
+  const p = loadProgress();
+  if (!p.pieces.includes(name)) p.pieces.push(name);
+  saveProgress(p);
+  renderProgress();
+}
 
-          list.innerHTML = '';
-          data.pdf_names.forEach(name => {
-            const li = document.createElement('li');
-            li.textContent = name.replace('.pdf', '');
-            li.title = name;
-            list.appendChild(li);
-          });
-        } else {
-          dot.className = 'status-dot loading-dot';
-          text.textContent = data.progress || 'Indexing PDFs…';
-          badge.textContent = data.progress || 'Indexing PDFs…';
-          setTimeout(checkStatus, 2000);
-        }
-      } catch (e) {
-        setTimeout(checkStatus, 3000);
+function trackQuestion() {
+  const p = loadProgress();
+  p.questions = (p.questions || 0) + 1;
+  saveProgress(p);
+  renderProgress();
+}
+
+function resetProgress() {
+  saveProgress({ questions: 0, pieces: [] });
+  renderProgress();
+}
+
+function renderProgress() {
+  const p = loadProgress();
+  document.getElementById('stat-questions').textContent = p.questions || 0;
+  document.getElementById('stat-pieces').textContent = (p.pieces || []).length;
+  const el = document.getElementById('recent-pieces');
+  const recent = (p.pieces || []).slice(-5).reverse();
+  el.innerHTML = recent.map(n => `<div class="recent-piece" onclick="selectPiece('${n.replace(/'/g,"\\'")}')">♪ ${n}</div>`).join('');
+}
+
+// ─── Status polling ──────────────────────────────────
+async function checkStatus() {
+  try {
+    const res = await fetch('/status');
+    const data = await res.json();
+    const dot = document.getElementById('status-dot');
+    const text = document.getElementById('status-text');
+    const badge = document.getElementById('loading-status');
+    const list = document.getElementById('pdf-list');
+
+    if (data.ready) {
+      isReady = true;
+      dot.className = 'status-dot online';
+      text.textContent = `Ready · ${data.chunks} passages indexed`;
+      badge.className = 'status-badge ready';
+      badge.textContent = `✓ ${data.chunks} passages indexed`;
+
+      list.innerHTML = '';
+      data.pdf_names.forEach(name => {
+        const clean = name.replace('.pdf', '');
+        const li = document.createElement('li');
+        li.textContent = clean;
+        li.title = `Click to analyze ${clean}`;
+        li.onclick = () => selectPiece(clean);
+        list.appendChild(li);
+      });
+    } else {
+      dot.className = 'status-dot loading-dot';
+      text.textContent = data.progress || 'Indexing…';
+      badge.textContent = data.progress || 'Indexing…';
+      setTimeout(checkStatus, 2000);
+    }
+  } catch (e) {
+    setTimeout(checkStatus, 3000);
+  }
+}
+
+// ─── Library piece selection ─────────────────────────
+async function selectPiece(name) {
+  activePiece = name;
+  activeSheetId = null;
+  conversationHistory = [];
+
+  document.getElementById('sheet-info').classList.add('hidden');
+  document.getElementById('active-sheet-badge').classList.add('hidden');
+  document.getElementById('file-input').value = '';
+
+  const panel = document.getElementById('analysis-panel');
+  panel.classList.remove('hidden');
+  document.getElementById('analysis-piece-name').textContent = name;
+  document.getElementById('analysis-grid').innerHTML = '';
+  document.getElementById('sections-row').innerHTML = '';
+  document.getElementById('analysis-loading').classList.remove('hidden');
+
+  trackPiece(name);
+  loadSuggestedQuestions(name);
+
+  appendMessage('assistant', '').innerHTML = `<p>📖 Analyzing <strong>${name}</strong>… Ask me anything about it!</p>`;
+
+  try {
+    const res = await fetch('/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ piece_name: name }),
+    });
+    const data = await res.json();
+    document.getElementById('analysis-loading').classList.add('hidden');
+    renderAnalysis(name, data);
+  } catch (e) {
+    document.getElementById('analysis-loading').classList.add('hidden');
+    document.getElementById('analysis-piece-name').textContent = 'Analysis failed';
+  }
+}
+
+function renderAnalysis(name, data) {
+  const fields = [
+    { label: 'Key', val: data.key },
+    { label: 'Time', val: data.time_signature },
+    { label: 'Tempo', val: data.tempo },
+    { label: 'Style', val: data.style },
+    { label: 'Composer', val: data.composer },
+    { label: 'Year', val: data.year },
+  ];
+
+  const gridEl = document.getElementById('analysis-grid');
+  gridEl.innerHTML = fields
+    .filter(f => f.val)
+    .map(f => `
+      <div class="analysis-item">
+        <span class="analysis-label">${f.label}</span>
+        <span class="analysis-value">${f.val}</span>
+      </div>`)
+    .join('');
+
+  if (data.difficulty) {
+    const cls = (data.difficulty || '').toLowerCase();
+    gridEl.innerHTML += `
+      <div class="analysis-item">
+        <span class="analysis-label">Difficulty</span>
+        <span class="difficulty-badge diff-${cls}">${data.difficulty}</span>
+      </div>`;
+  }
+
+  const sectionsEl = document.getElementById('sections-row');
+  if (data.sections && data.sections.length) {
+    sectionsEl.innerHTML = data.sections
+      .map(s => `<span class="section-tag">${s}</span>`)
+      .join('');
+  }
+}
+
+// ─── Upload ──────────────────────────────────────────
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (file) uploadFile(file);
+}
+
+const uploadZone = document.getElementById('upload-zone');
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file && file.name.endsWith('.pdf')) uploadFile(file);
+});
+
+async function uploadFile(file) {
+  const statusEl = document.getElementById('upload-status');
+  statusEl.className = 'upload-status uploading';
+  statusEl.textContent = `Uploading "${file.name}"…`;
+
+  const formData = new FormData();
+  formData.append('file', file);
+
+  try {
+    const res = await fetch('/upload', { method: 'POST', body: formData });
+    const data = await res.json();
+
+    if (data.error) {
+      statusEl.className = 'upload-status error';
+      statusEl.textContent = `Error: ${data.error}`;
+      return;
+    }
+
+    activeSheetId = data.sheet_id;
+    activePiece = data.filename.replace('.pdf', '');
+    conversationHistory = [];
+
+    document.getElementById('sheet-name').textContent = activePiece;
+    document.getElementById('sheet-pages').textContent = `${data.pages} page${data.pages !== 1 ? 's' : ''} loaded`;
+    document.getElementById('sheet-info').classList.remove('hidden');
+    statusEl.className = 'upload-status hidden';
+
+    document.getElementById('active-sheet-name').textContent = activePiece;
+    document.getElementById('active-sheet-badge').classList.remove('hidden');
+
+    // Show analysis panel for the uploaded sheet
+    const panel = document.getElementById('analysis-panel');
+    panel.classList.remove('hidden');
+    document.getElementById('analysis-piece-name').textContent = activePiece;
+    document.getElementById('analysis-grid').innerHTML = '';
+    document.getElementById('sections-row').innerHTML = '';
+    document.getElementById('analysis-loading').classList.remove('hidden');
+
+    trackPiece(activePiece);
+    loadSuggestedQuestions(activePiece);
+
+    appendMessage('assistant', '').innerHTML = `<p>I've loaded <strong>${activePiece}</strong> (${data.pages} page${data.pages!==1?'s':''}). I can see the sheet music — ask me anything about the notation, chords, key, rhythm, or structure! 𝄞</p>`;
+
+    // Run analysis using uploaded sheet text
+    try {
+      const aRes = await fetch('/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ piece_name: activePiece, sheet_id: activeSheetId }),
+      });
+      const aData = await aRes.json();
+      document.getElementById('analysis-loading').classList.add('hidden');
+      renderAnalysis(activePiece, aData);
+    } catch (_) {
+      document.getElementById('analysis-loading').classList.add('hidden');
+    }
+  } catch (err) {
+    statusEl.className = 'upload-status error';
+    statusEl.textContent = 'Upload failed. Please try again.';
+  }
+}
+
+function clearSheet() {
+  activeSheetId = null;
+  activePiece = null;
+  conversationHistory = [];
+  document.getElementById('sheet-info').classList.add('hidden');
+  document.getElementById('active-sheet-badge').classList.add('hidden');
+  document.getElementById('analysis-panel').classList.add('hidden');
+  document.getElementById('suggested-strip').classList.add('hidden');
+  document.getElementById('file-input').value = '';
+}
+
+// ─── Suggested Questions ─────────────────────────────
+async function loadSuggestedQuestions(pieceName) {
+  const strip = document.getElementById('suggested-strip');
+  const chips = document.getElementById('suggested-chips');
+  const loading = document.getElementById('suggested-loading');
+
+  strip.classList.remove('hidden');
+  chips.innerHTML = '';
+  loading.classList.remove('hidden');
+
+  try {
+    const res = await fetch('/suggest', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ piece_name: pieceName }),
+    });
+    const data = await res.json();
+    loading.classList.add('hidden');
+    chips.innerHTML = (data.questions || [])
+      .map(q => `<button class="chip" onclick="sendChip(this)">${q}</button>`)
+      .join('');
+  } catch (_) {
+    loading.classList.add('hidden');
+  }
+}
+
+function sendChip(btn) {
+  const text = btn.textContent;
+  document.getElementById('user-input').value = text;
+  sendMessage();
+}
+
+// ─── Piano Keyboard ───────────────────────────────────
+const NOTE_PC = {
+  'C':0,'C#':1,'Db':1,'D':2,'D#':3,'Eb':3,'E':4,'Fb':4,'F':5,
+  'F#':6,'Gb':6,'G':7,'G#':8,'Ab':8,'A':9,'A#':10,'Bb':10,'B':11,'Cb':11
+};
+
+const CHORD_INTERVALS = {
+  '': [0,4,7], 'maj': [0,4,7], 'M': [0,4,7],
+  'm': [0,3,7], 'min': [0,3,7],
+  'dim': [0,3,6], 'o': [0,3,6],
+  'aug': [0,4,8], '+': [0,4,8],
+  '5': [0,7],
+  '6': [0,4,7,9], 'm6': [0,3,7,9],
+  '7': [0,4,7,10],
+  'maj7': [0,4,7,11], 'M7': [0,4,7,11],
+  'm7': [0,3,7,10], 'min7': [0,3,7,10],
+  'dim7': [0,3,6,9], 'o7': [0,3,6,9],
+  'm7b5': [0,3,6,10], 'ø': [0,3,6,10],
+  '9': [0,4,7,10,2], 'maj9': [0,4,7,11,2], 'm9': [0,3,7,10,2],
+  'add9': [0,4,7,2], 'madd9': [0,3,7,2],
+  'sus2': [0,2,7], 'sus4': [0,5,7], 'sus': [0,5,7],
+  '11': [0,4,7,10,2,5], '13': [0,4,7,10,2,5,9],
+};
+
+function parseChord(input) {
+  if (!input) return null;
+  input = input.split('/')[0].trim();
+  let root = '', quality = '';
+  if (input.length >= 2 && (input[1] === '#' || input[1] === 'b')) {
+    root = input.slice(0, 2);
+    quality = input.slice(2);
+  } else {
+    root = input[0] || '';
+    quality = input.slice(1);
+  }
+  if (!(root in NOTE_PC)) return null;
+  const rootPc = NOTE_PC[root];
+  const intervals = (CHORD_INTERVALS[quality] ?? CHORD_INTERVALS['']).map(i => ((i % 12) + 12) % 12);
+  return { root, rootPc, intervals };
+}
+
+function buildPiano() {
+  const W = 31, BW = 19, WH = 92, BH = 58;
+  const octaveLayout = [
+    {semi:0,name:'C',white:true,wIdx:0},
+    {semi:1,name:'C#',white:false,wAfter:0},
+    {semi:2,name:'D',white:true,wIdx:1},
+    {semi:3,name:'D#',white:false,wAfter:1},
+    {semi:4,name:'E',white:true,wIdx:2},
+    {semi:5,name:'F',white:true,wIdx:3},
+    {semi:6,name:'F#',white:false,wAfter:3},
+    {semi:7,name:'G',white:true,wIdx:4},
+    {semi:8,name:'G#',white:false,wAfter:4},
+    {semi:9,name:'A',white:true,wIdx:5},
+    {semi:10,name:'A#',white:false,wAfter:5},
+    {semi:11,name:'B',white:true,wIdx:6},
+  ];
+  const container = document.getElementById('piano-keys');
+  let html = '';
+  [4, 5].forEach(oct => {
+    const octOff = (oct - 4) * 7;
+    octaveLayout.forEach(n => {
+      const midi = (oct * 12) + n.semi;
+      if (n.white) {
+        const left = (octOff + n.wIdx) * W;
+        html += `<div class="pkey pkey-w" data-midi="${midi}" data-name="${n.name}${oct}"
+          style="left:${left}px;width:${W-1}px;height:${WH}px"
+          onclick="onPianoKey(this)" title="${n.name}${oct}">
+          ${n.name==='C'?`<span class="pk-label">C${oct}</span>`:''}
+        </div>`;
+      } else {
+        const left = (octOff + n.wAfter + 1) * W - Math.round(BW / 2);
+        html += `<div class="pkey pkey-b" data-midi="${midi}" data-name="${n.name}${oct}"
+          style="left:${left}px;width:${BW}px;height:${BH}px"
+          onclick="event.stopPropagation();onPianoKey(this)" title="${n.name}${oct}">
+        </div>`;
       }
-    }
+    });
+  });
+  // C6
+  const c6left = 14 * W;
+  html += `<div class="pkey pkey-w" data-midi="84" data-name="C6"
+    style="left:${c6left}px;width:${W-1}px;height:${WH}px"
+    onclick="onPianoKey(this)" title="C6">
+    <span class="pk-label">C6</span>
+  </div>`;
 
-    function handleFileSelect(event) {
-      const file = event.target.files[0];
-      if (file) uploadFile(file);
-    }
+  container.style.width = (15 * W) + 'px';
+  container.style.height = WH + 'px';
+  container.innerHTML = html;
+}
 
-    const uploadZone = document.getElementById('upload-zone');
-    uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
-    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
-    uploadZone.addEventListener('drop', e => {
-      e.preventDefault();
-      uploadZone.classList.remove('drag-over');
-      const file = e.dataTransfer.files[0];
-      if (file && file.name.endsWith('.pdf')) uploadFile(file);
+function onPianoKey(el) {
+  const name = el.dataset.name;
+  document.getElementById('chord-input').value = name.replace(/\d/, '');
+  highlightChord(name.replace(/\d/, ''));
+}
+
+let chordTimeout;
+function onChordInput(val) {
+  clearTimeout(chordTimeout);
+  chordTimeout = setTimeout(() => {
+    if (val.trim()) highlightChord(val.trim());
+    else clearHighlights();
+  }, 280);
+}
+
+function highlightChord(name) {
+  clearHighlights(false);
+  const parsed = parseChord(name);
+  if (!parsed) return;
+  const { rootPc, intervals } = parsed;
+  document.querySelectorAll('.pkey').forEach(key => {
+    const pc = parseInt(key.dataset.midi) % 12;
+    const offset = ((pc - rootPc) + 12) % 12;
+    if (offset === 0) key.classList.add('pk-root');
+    else if (intervals.includes(offset)) key.classList.add('pk-tone');
+  });
+  const display = document.getElementById('chord-display');
+  display.textContent = name;
+  display.classList.remove('hidden');
+}
+
+function clearHighlights(clearInput = true) {
+  document.querySelectorAll('.pkey').forEach(k => k.classList.remove('pk-root', 'pk-tone'));
+  document.getElementById('chord-display').textContent = '';
+  if (clearInput) document.getElementById('chord-input').value = '';
+}
+
+function togglePiano() {
+  pianoVisible = !pianoVisible;
+  const widget = document.getElementById('piano-widget');
+  const btn = document.getElementById('piano-btn');
+  if (pianoVisible) {
+    widget.classList.remove('hidden');
+    btn.classList.add('active');
+    buildPiano();
+  } else {
+    widget.classList.add('hidden');
+    btn.classList.remove('active');
+  }
+}
+
+// ─── Chat ─────────────────────────────────────────────
+function sendChipQuestion(text) {
+  document.getElementById('user-input').value = text;
+  sendMessage();
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+}
+
+function handleKeydown(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function appendMessage(role, content) {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = `message ${role}`;
+  const avatarSvg = `<svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="17" width="3" height="9" rx="0.8" fill="#60a5fa"/><rect x="7" y="13" width="3" height="13" rx="0.8" fill="#93c5fd"/><rect x="12" y="15" width="3" height="11" rx="0.8" fill="#60a5fa"/><rect x="6.5" y="13" width="1.5" height="8" rx="0.5" fill="#1e3a8a"/><path d="M18 14 C18 11 20.5 8 23 7 C21.5 9 21.5 11 22.5 13 C23 14 22 16.5 20 16.5 C18.8 16.5 18 15.5 18 14Z" fill="#bfdbfe" stroke="#60a5fa" stroke-width="0.6"/><line x1="18" y1="14" x2="18" y2="24" stroke="#93c5fd" stroke-width="1.2" stroke-linecap="round"/><circle cx="18" cy="23.5" r="1.5" fill="#60a5fa"/></svg>`;
+  if (role === 'assistant') {
+    div.innerHTML = `<div class="avatar">${avatarSvg}</div><div class="bubble"></div>`;
+  } else {
+    div.innerHTML = `<div class="bubble"></div>`;
+  }
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return div.querySelector('.bubble');
+}
+
+function renderMarkdown(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/^#{1,3}\s+(.+)$/gm, '<strong>$1</strong>')
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/\n/g, '<br>');
+}
+
+async function sendMessage() {
+  const input = document.getElementById('user-input');
+  const text = input.value.trim();
+  if (!text) return;
+
+  const sendBtn = document.getElementById('send-btn');
+  sendBtn.disabled = true;
+  input.disabled = true;
+
+  appendMessage('user', text).innerHTML = `<p>${text.replace(/\n/g, '<br>')}</p>`;
+  conversationHistory.push({ role: 'user', content: text });
+  trackQuestion();
+
+  input.value = '';
+  input.style.height = 'auto';
+
+  const bubble = appendMessage('assistant', '');
+  bubble.innerHTML = '<span class="typing-dots"><span></span><span></span><span></span></span>';
+
+  try {
+    const body = { messages: conversationHistory };
+    if (activeSheetId) body.sheet_id = activeSheetId;
+
+    const res = await fetch('/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
     });
 
-    async function uploadFile(file) {
-      const statusEl = document.getElementById('upload-status');
-      const sheetInfo = document.getElementById('sheet-info');
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let fullText = '';
+    let firstChunk = true;
 
-      statusEl.className = 'upload-status loading';
-      statusEl.textContent = `Uploading "${file.name}"…`;
-
-      const formData = new FormData();
-      formData.append('file', file);
-
-      try {
-        const res = await fetch('/upload', { method: 'POST', body: formData });
-        const data = await res.json();
-
-        if (data.error) {
-          statusEl.className = 'upload-status error';
-          statusEl.textContent = `Error: ${data.error}`;
-          return;
-        }
-
-        activeSheetId = data.sheet_id;
-        activeSheetName = data.filename;
-        conversationHistory = [];
-
-        document.getElementById('sheet-name').textContent = data.filename.replace('.pdf', '');
-        document.getElementById('sheet-pages').textContent = `${data.pages} page${data.pages !== 1 ? 's' : ''} loaded`;
-        sheetInfo.classList.remove('hidden');
-        statusEl.className = 'upload-status hidden';
-
-        const badge = document.getElementById('active-sheet-badge');
-        document.getElementById('active-sheet-name').textContent = data.filename.replace('.pdf', '');
-        badge.classList.remove('hidden');
-
-        appendMessage('assistant', '').innerHTML = `<p>I've loaded <strong>${data.filename.replace('.pdf','')}</strong> (${data.pages} page${data.pages!==1?'s':''}). Ask me anything about it — the key, time signature, chord symbols, dynamics, structure, or anything else you see in the score! 𝄞</p>`;
-      } catch (err) {
-        statusEl.className = 'upload-status error';
-        statusEl.textContent = 'Upload failed. Please try again.';
-      }
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      fullText += decoder.decode(value, { stream: true });
+      if (firstChunk) { bubble.innerHTML = ''; firstChunk = false; }
+      bubble.innerHTML = `<p>${renderMarkdown(fullText)}</p>`;
+      document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
     }
 
-    function clearSheet() {
-      activeSheetId = null;
-      activeSheetName = null;
-      conversationHistory = [];
-      document.getElementById('sheet-info').classList.add('hidden');
-      document.getElementById('active-sheet-badge').classList.add('hidden');
-      document.getElementById('file-input').value = '';
-    }
+    conversationHistory.push({ role: 'assistant', content: fullText });
+  } catch (err) {
+    bubble.innerHTML = '<p class="error">Something went wrong. Please try again.</p>';
+  } finally {
+    sendBtn.disabled = false;
+    input.disabled = false;
+    input.focus();
+  }
+}
 
-    function sendSuggestion(el) {
-      const input = document.getElementById('user-input');
-      input.value = el.textContent;
-      autoResize(input);
-      sendMessage();
-    }
-
-    function autoResize(el) {
-      el.style.height = 'auto';
-      el.style.height = Math.min(el.scrollHeight, 160) + 'px';
-    }
-
-    function handleKeydown(e) {
-      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
-    }
-
-    function appendMessage(role, content) {
-      const messages = document.getElementById('messages');
-      const div = document.createElement('div');
-      div.className = `message ${role}`;
-
-      if (role === 'assistant') {
-        div.innerHTML = `<div class="avatar"><svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="17" width="3" height="9" rx="0.8" fill="#60a5fa"/><rect x="7" y="13" width="3" height="13" rx="0.8" fill="#93c5fd"/><rect x="12" y="15" width="3" height="11" rx="0.8" fill="#60a5fa"/><rect x="6.5" y="13" width="1.5" height="8" rx="0.5" fill="#1e3a8a"/><path d="M18 14 C18 11 20.5 8 23 7 C21.5 9 21.5 11 22.5 13 C23 14 22 16.5 20 16.5 C18.8 16.5 18 15.5 18 14Z" fill="#bfdbfe" stroke="#60a5fa" stroke-width="0.6"/><line x1="18" y1="14" x2="18" y2="24" stroke="#93c5fd" stroke-width="1.2" stroke-linecap="round"/><circle cx="18" cy="23.5" r="1.5" fill="#60a5fa"/></svg></div><div class="bubble"></div>`;
-      } else {
-        div.innerHTML = `<div class="bubble"></div>`;
-      }
-
-      messages.appendChild(div);
-      messages.scrollTop = messages.scrollHeight;
-      return div.querySelector('.bubble');
-    }
-
-    function renderMarkdown(text) {
-      return text
-        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-        .replace(/\*(.*?)\*/g, '<em>$1</em>')
-        .replace(/`([^`]+)`/g, '<code>$1</code>')
-        .replace(/^#{1,3}\s+(.+)$/gm, '<strong>$1</strong>')
-        .replace(/\n\n/g, '</p><p>')
-        .replace(/\n/g, '<br>');
-    }
-
-    async function sendMessage() {
-      const input = document.getElementById('user-input');
-      const text = input.value.trim();
-      if (!text) return;
-
-      const sendBtn = document.getElementById('send-btn');
-      sendBtn.disabled = true;
-      input.disabled = true;
-
-      appendMessage('user', text).innerHTML = `<p>${text.replace(/\n/g, '<br>')}</p>`;
-      conversationHistory.push({ role: 'user', content: text });
-
-      input.value = '';
-      input.style.height = 'auto';
-
-      const bubble = appendMessage('assistant', '');
-      bubble.innerHTML = '<span class="typing-dots"><span></span><span></span><span></span></span>';
-
-      try {
-        const body = { messages: conversationHistory };
-        if (activeSheetId) body.sheet_id = activeSheetId;
-
-        const res = await fetch('/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        });
-
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let fullText = '';
-        let firstChunk = true;
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          fullText += decoder.decode(value, { stream: true });
-          if (firstChunk) { bubble.innerHTML = ''; firstChunk = false; }
-          bubble.innerHTML = `<p>${renderMarkdown(fullText)}</p>`;
-          document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
-        }
-
-        conversationHistory.push({ role: 'assistant', content: fullText });
-      } catch (err) {
-        bubble.innerHTML = '<p class="error">Something went wrong. Please try again.</p>';
-      } finally {
-        sendBtn.disabled = false;
-        input.disabled = false;
-        input.focus();
-      }
-    }
-
-    checkStatus();
-  </script>
+// ─── Init ─────────────────────────────────────────────
+renderProgress();
+checkStatus();
+</script>
 </body>
 </html>

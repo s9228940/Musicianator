@@ -285,6 +285,87 @@ Instructions:
     return Response(stream_with_context(generate()), content_type="text/plain; charset=utf-8")
 
 
+@app.route("/analyze", methods=["POST"])
+def analyze():
+    data = request.json
+    piece_name = data.get("piece_name", "")
+    sheet_id = data.get("sheet_id")
+
+    context = ""
+    if sheet_id and sheet_id in uploaded_sheets:
+        context = uploaded_sheets[sheet_id].get("text", "")[:2500]
+    if not context:
+        relevant = search(piece_name, top_k=6, min_score=0.2)
+        context = "\n\n".join(relevant)
+
+    prompt = f"""Analyze the musical piece: "{piece_name}"
+
+Context from library:
+{context if context else "Use your music knowledge."}
+
+Return a JSON object with these fields (null if genuinely unknown):
+{{
+  "key": "e.g. C# Minor",
+  "time_signature": "e.g. 4/4",
+  "tempo": "e.g. Adagio",
+  "difficulty": "Beginner" or "Intermediate" or "Advanced",
+  "sections": ["A", "B", "A'"],
+  "composer": "e.g. Beethoven",
+  "style": "e.g. Classical, Jazz, Ragtime",
+  "year": "e.g. 1801"
+}}
+Return ONLY valid JSON, no markdown."""
+
+    try:
+        response = client.chat.completions.create(
+            model="gpt-4o",
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.2,
+            response_format={"type": "json_object"},
+        )
+        result = json.loads(response.choices[0].message.content)
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route("/suggest", methods=["POST"])
+def suggest():
+    data = request.json
+    piece_name = data.get("piece_name", "music theory")
+
+    prompt = f"""Generate 4 specific, engaging music theory questions a student would ask about "{piece_name}".
+
+Rules:
+- Each question must be specific to this piece (not generic)
+- Vary the topics: chords, key/scale, rhythm, structure, performance, history
+- Keep each question under 12 words
+- Make them genuinely curious and educational
+
+Return ONLY a JSON array of 4 strings: ["q1", "q2", "q3", "q4"]"""
+
+    try:
+        response = client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.8,
+        )
+        content = response.choices[0].message.content.strip()
+        if "```" in content:
+            content = content.split("```")[1]
+            if content.startswith("json"):
+                content = content[4:]
+        questions = json.loads(content.strip())
+        return jsonify({"questions": questions[:4]})
+    except Exception:
+        return jsonify({"questions": [
+            f"What key is {piece_name} in?",
+            f"Explain the main chord progression",
+            f"What time signature does it use?",
+            f"What makes this piece musically interesting?",
+        ]})
+
+
 threading.Thread(target=load_and_index_pdfs, daemon=True).start()
 
 if __name__ == "__main__":
