@@ -428,6 +428,7 @@ async function checkStatus(){
   }catch(e){setTimeout(checkStatus,3000);}
 }
 
+let thumbObserver=null;
 function renderLibrary(names){
   const list=document.getElementById('library-list');
   list.innerHTML=names.map(name=>{
@@ -437,7 +438,7 @@ function renderLibrary(names){
     return `<div class="lib-card" data-name="${clean.toLowerCase()}" onclick="selectPiece('${esc}')">
       <div class="lib-thumb">
         <div class="thumb-ph"><span></span><span></span><span></span><span></span></div>
-        <img loading="lazy" src="${thumb}" alt="" onload="this.classList.add('loaded')" onerror="this.remove()"/>
+        <img data-src="${thumb}" alt="" onload="this.classList.add('loaded')" onerror="this.remove()"/>
       </div>
       <div class="lib-card-info">
         <span class="lib-card-name">${clean}</span>
@@ -446,6 +447,28 @@ function renderLibrary(names){
       <button class="lib-view ghost-icon" onclick="event.stopPropagation();openLibraryViewer('${escFile}')" title="View score">👁</button>
     </div>`;
   }).join('');
+  lazyLoadThumbs(list);
+}
+
+function lazyLoadThumbs(list){
+  if(thumbObserver)thumbObserver.disconnect();
+  if(!('IntersectionObserver' in window)){
+    // Fallback: load sequentially with small delay to avoid render spike
+    const imgs=[...list.querySelectorAll('img[data-src]')];
+    imgs.forEach((img,i)=>setTimeout(()=>{img.src=img.dataset.src;img.removeAttribute('data-src');},i*120));
+    return;
+  }
+  thumbObserver=new IntersectionObserver((entries,obs)=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting){
+        const img=en.target;
+        img.src=img.dataset.src;
+        img.removeAttribute('data-src');
+        obs.unobserve(img);
+      }
+    });
+  },{root:list,rootMargin:'200px'});
+  list.querySelectorAll('img[data-src]').forEach(img=>thumbObserver.observe(img));
 }
 
 function filterLibrary(q){
