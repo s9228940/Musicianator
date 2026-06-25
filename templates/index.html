@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Musici𝄞nator — AI Music Tutor</title>
+  <script>(function(){try{document.documentElement.setAttribute('data-theme',localStorage.getItem('musicianator_theme')||'dark');}catch(e){}})();</script>
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
@@ -94,6 +95,7 @@
       <div class="topbar-actions">
         <button class="action-chip" onclick="togglePiano()" id="piano-btn"><span class="ac-key">🎹</span> Piano</button>
         <button class="action-chip" onclick="toggleContextPanel()" id="panel-btn"><span class="ac-key">📊</span> Insights</button>
+        <button class="action-chip" onclick="toggleTheme()" id="theme-btn" title="Toggle light / dark"><span class="ac-key">☀️</span> Light</button>
       </div>
     </header>
 
@@ -110,6 +112,7 @@
           <span class="piano-title">🎹 Keyboard</span>
           <div class="chord-input-row">
             <input type="text" id="chord-input" placeholder="Highlight a chord — Dm7, G7…" oninput="onChordInput(this.value)" autocomplete="off" spellcheck="false"/>
+            <button class="spell-toggle" id="spell-btn" onclick="toggleSpelling()" title="Switch between sharp and flat note names">♯ Sharps</button>
             <button class="mini-btn" onclick="clearHighlights()">Clear</button>
           </div>
           <div class="piano-legend">
@@ -434,7 +437,7 @@ function renderLibrary(names){
   list.innerHTML=names.map(name=>{
     const clean=name.replace('.pdf','');
     const esc=clean.replace(/'/g,"\\'"), escFile=name.replace(/'/g,"\\'");
-    const thumb=`/pdf-page?source=library&name=${encodeURIComponent(name)}&page=0`;
+    const thumb=`/pdf-page?source=library&name=${encodeURIComponent(name)}&page=0&thumb=1`;
     return `<div class="lib-card" data-name="${clean.toLowerCase()}" onclick="selectPiece('${esc}')">
       <div class="lib-thumb">
         <div class="thumb-ph"><span></span><span></span><span></span><span></span></div>
@@ -705,6 +708,8 @@ function parseChord(s){
   const ivs=(CHORD_IVS[q]??CHORD_IVS['']).map(i=>((i%12)+12)%12);
   return{rootPc:NOTE_PC[root],intervals:ivs};
 }
+const FLAT_OF={'C#':'Db','D#':'Eb','F#':'Gb','G#':'Ab','A#':'Bb'};
+let noteSpelling=localStorage.getItem('musicianator_spelling')||'sharp';
 function buildPiano(){
   const W=30,BW=18,WH=92,BH=58;
   const ol=[{s:0,n:'C',w:true,wi:0},{s:1,n:'C#',w:false,wa:0},{s:2,n:'D',w:true,wi:1},{s:3,n:'D#',w:false,wa:1},{s:4,n:'E',w:true,wi:2},{s:5,n:'F',w:true,wi:3},{s:6,n:'F#',w:false,wa:3},{s:7,n:'G',w:true,wi:4},{s:8,n:'G#',w:false,wa:4},{s:9,n:'A',w:true,wi:5},{s:10,n:'A#',w:false,wa:5},{s:11,n:'B',w:true,wi:6}];
@@ -712,29 +717,42 @@ function buildPiano(){
   [3,4,5].forEach(oct=>{
     const off=(oct-3)*7;
     ol.forEach(n=>{
-      const noteName=n.n+oct;
+      const canonName=n.n+oct;
       if(n.w){
-        const l=(off+n.wi)*W, isPlayed=playedNoteKeys.has(noteName);
-        h+=`<div class="pkey pkey-w${isPlayed?' pk-played':''}" data-name="${noteName}" style="left:${l}px;width:${W-1}px;height:${WH}px" onclick="onPianoKey(this)" title="${noteName}">${n.n==='C'?`<span class="pk-label">C${oct}</span>`:''}</div>`;
+        const l=(off+n.wi)*W, isPlayed=playedNoteKeys.has(canonName);
+        h+=`<div class="pkey pkey-w${isPlayed?' pk-played':''}" data-name="${canonName}" data-out="${canonName}" style="left:${l}px;width:${W-1}px;height:${WH}px" onclick="onPianoKey(this)" title="${canonName}">${n.n==='C'?`<span class="pk-label">C${oct}</span>`:''}</div>`;
       } else {
-        const l=(off+n.wa+1)*W-Math.round(BW/2), isPlayed=playedNoteKeys.has(noteName);
-        h+=`<div class="pkey pkey-b${isPlayed?' pk-played':''}" data-name="${noteName}" style="left:${l}px;width:${BW}px;height:${BH}px" onclick="event.stopPropagation();onPianoKey(this)" title="${noteName}"></div>`;
+        const flat=FLAT_OF[n.n], outName=(noteSpelling==='flat'?flat:n.n)+oct;
+        const sharpDisp=n.n.replace('#','♯'), flatDisp=flat.replace('b','♭');
+        const sharpCls=noteSpelling==='sharp'?' enh-on':'', flatCls=noteSpelling==='flat'?' enh-on':'';
+        const l=(off+n.wa+1)*W-Math.round(BW/2), isPlayed=playedNoteKeys.has(canonName);
+        h+=`<div class="pkey pkey-b${isPlayed?' pk-played':''}" data-name="${canonName}" data-out="${outName}" style="left:${l}px;width:${BW}px;height:${BH}px" onclick="event.stopPropagation();onPianoKey(this)" title="${sharpDisp} / ${flatDisp}"><span class="pk-enh"><span class="${sharpCls}">${sharpDisp}</span><span class="${flatCls}">${flatDisp}</span></span></div>`;
       }
     });
   });
   const c6Name='C6', c6Played=playedNoteKeys.has(c6Name);
-  h+=`<div class="pkey pkey-w${c6Played?' pk-played':''}" data-name="${c6Name}" style="left:${21*W}px;width:${W-1}px;height:${WH}px" onclick="onPianoKey(this)" title="${c6Name}"><span class="pk-label">C6</span></div>`;
+  h+=`<div class="pkey pkey-w${c6Played?' pk-played':''}" data-name="${c6Name}" data-out="${c6Name}" style="left:${21*W}px;width:${W-1}px;height:${WH}px" onclick="onPianoKey(this)" title="${c6Name}"><span class="pk-label">C6</span></div>`;
   c.style.width=(22*W)+'px'; c.style.height=WH+'px'; c.innerHTML=h;
 }
 function onPianoKey(el){
-  const noteName=el.dataset.name;
-  if(el.classList.contains('pk-played')){el.classList.remove('pk-played');playedNoteKeys.delete(noteName);}
+  const key=el.dataset.name, out=el.dataset.out||key;
+  if(el.classList.contains('pk-played')){el.classList.remove('pk-played');playedNoteKeys.delete(key);}
   else{
-    el.classList.add('pk-played'); playedNoteKeys.add(noteName);
+    el.classList.add('pk-played'); playedNoteKeys.add(key);
     const ta=document.getElementById('user-input'); const v=ta.value;
-    ta.value=(v&&v.slice(-1)!==' '?v+' ':v)+noteName; autoResize(ta); ta.focus();
+    ta.value=(v&&v.slice(-1)!==' '?v+' ':v)+out; autoResize(ta); ta.focus();
   }
-  document.getElementById('chord-input').value=noteName.replace(/\d/g,'');
+  document.getElementById('chord-input').value=out.replace(/\d/g,'');
+}
+function toggleSpelling(){
+  noteSpelling=noteSpelling==='sharp'?'flat':'sharp';
+  localStorage.setItem('musicianator_spelling',noteSpelling);
+  updateSpellBtn();
+  if(pianoVisible)buildPiano();
+}
+function updateSpellBtn(){
+  const b=document.getElementById('spell-btn');
+  if(b)b.textContent=noteSpelling==='flat'?'♭ Flats':'♯ Sharps';
 }
 let chdTimer;
 function onChordInput(v){clearTimeout(chdTimer);chdTimer=setTimeout(()=>{if(v.trim())highlightChord(v.trim());else{document.querySelectorAll('.pkey').forEach(k=>k.classList.remove('pk-root','pk-tone'));document.getElementById('chord-display').textContent='';}},280);}
@@ -868,7 +886,21 @@ function showResults(){
   document.getElementById('results-review').innerHTML=pr.results.map((r,i)=>`<div class="review-item ${r.ok?'rev-ok':'rev-no'}"><span class="rev-num">Q${i+1}</span><span class="rev-q">${r.q}</span><span class="rev-ans">${r.ok?'✓':'✗'} ${r.correct_ans}</span></div>`).join('');
 }
 
+// ═══ Theme ═══════════════════════════════════════════════
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  localStorage.setItem('musicianator_theme',t);
+  const b=document.getElementById('theme-btn');
+  if(b)b.innerHTML=t==='light'?'<span class="ac-key">🌙</span> Dark':'<span class="ac-key">☀️</span> Light';
+}
+function toggleTheme(){
+  const cur=document.documentElement.getAttribute('data-theme')==='light'?'light':'dark';
+  applyTheme(cur==='light'?'dark':'light');
+}
+
 // ═══ Init ════════════════════════════════════════════════
+applyTheme(localStorage.getItem('musicianator_theme')||'dark');
+updateSpellBtn();
 renderProgress();renderBestScores();renderRecentActivity();checkStatus();
 </script>
 </body>

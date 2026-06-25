@@ -487,7 +487,8 @@ def pdf_page():
         pdf_path = os.path.join(os.getcwd(), pdf_name)
         if not os.path.exists(pdf_path):
             return "Not found", 404
-        cache_key = (pdf_path, page_num)
+        is_thumb = request.args.get("thumb") in ("1", "true", "yes")
+        cache_key = (pdf_path, page_num, "thumb" if is_thumb else "full")
         if cache_key in library_page_cache:
             return Response(library_page_cache[cache_key], content_type="image/jpeg")
         try:
@@ -495,11 +496,14 @@ def pdf_page():
             if page_num >= len(doc):
                 return "Page not found", 404
             page = doc[page_num]
-            bitmap = page.render(scale=2.0)
+            scale = 0.4 if is_thumb else 2.0
+            quality = 70 if is_thumb else 85
+            bitmap = page.render(scale=scale)
             pil_image = bitmap.to_pil()
             buf = io.BytesIO()
-            pil_image.save(buf, format="JPEG", quality=85)
+            pil_image.save(buf, format="JPEG", quality=quality)
             img_bytes = buf.getvalue()
+            pil_image.close()
             library_page_cache[cache_key] = img_bytes
             return Response(img_bytes, content_type="image/jpeg")
         except Exception as e:

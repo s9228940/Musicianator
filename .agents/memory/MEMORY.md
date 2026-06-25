@@ -1,2 +1,3 @@
 - [Musicianator project](musicianator.md) — Flask+OpenAI RAG music tutor; key architecture and design decisions.
 - [OpenAI web search](openai-web-search.md) — use Responses API web_search_preview to stop the model hallucinating facts (composer/year); search first, JSON call second.
+- [PDF render memory](pdf-render-memory.md) — render many PDF thumbnails at small scale (thumb=1, ~0.4) or the dev server OOM-dies; screenshot browser can also OOM it.
