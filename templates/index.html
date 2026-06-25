@@ -130,62 +130,50 @@
       <!-- Dashboard (no active conversation) -->
       <div class="dashboard" id="dashboard">
         <div class="dash-inner">
-          <section class="welcome-card">
-            <div class="welcome-top">
-              <div class="welcome-badge">𝄞 Welcome</div>
-              <h1>What shall we explore today?</h1>
-              <p>Ask about any piece, analyze harmony, drill theory, or upload your own score. Your AI tutor is ready.</p>
-            </div>
-            <div class="welcome-metrics">
-              <div class="metric"><span class="metric-num" id="metric-scores">—</span><span class="metric-lbl">Scores indexed</span></div>
-              <div class="metric"><span class="metric-num" id="metric-passages">—</span><span class="metric-lbl">Passages</span></div>
-              <div class="metric"><span class="metric-num" id="metric-explored">0</span><span class="metric-lbl">You've explored</span></div>
+          <section class="hero">
+            <div class="hero-glyph" aria-hidden="true">𝄞</div>
+            <span class="hero-badge">𝄞 AI Music Theory Tutor</span>
+            <h1 class="hero-title">What shall we explore today?</h1>
+            <p class="hero-sub">Analyze a score, master theory, visualize chords on the keyboard, or upload your own sheet music. Pick a starting point below.</p>
+            <div class="hero-metrics">
+              <div class="hmetric"><span class="hm-num" id="metric-scores">—</span><span class="hm-lbl">Scores indexed</span></div>
+              <span class="hm-sep"></span>
+              <div class="hmetric"><span class="hm-num" id="metric-passages">—</span><span class="hm-lbl">Passages</span></div>
+              <span class="hm-sep"></span>
+              <div class="hmetric"><span class="hm-num" id="metric-explored">0</span><span class="hm-lbl">You've explored</span></div>
             </div>
           </section>
 
           <section class="dash-section">
-            <h2 class="dash-h2">Quick actions</h2>
+            <h2 class="dash-h2">Start here</h2>
             <div class="quick-grid">
               <button class="quick-card" onclick="quickAnalyze()">
                 <span class="quick-ico qi-blue">🔍</span>
-                <span class="quick-title">Analyze a Piece</span>
-                <span class="quick-desc">Pick a score for a full breakdown</span>
+                <span class="quick-body"><span class="quick-title">Analyze a Piece</span><span class="quick-desc">Pick a score for a full harmonic breakdown</span></span>
+                <span class="quick-arrow">→</span>
               </button>
               <button class="quick-card" onclick="quickLearn()">
                 <span class="quick-ico qi-violet">📖</span>
-                <span class="quick-title">Learn Theory</span>
-                <span class="quick-desc">Concepts explained clearly</span>
+                <span class="quick-body"><span class="quick-title">Learn Theory</span><span class="quick-desc">Concepts explained clearly, step by step</span></span>
+                <span class="quick-arrow">→</span>
               </button>
               <button class="quick-card" onclick="quickChords()">
                 <span class="quick-ico qi-teal">🎹</span>
-                <span class="quick-title">Explore Chords</span>
-                <span class="quick-desc">Play & visualize harmony</span>
+                <span class="quick-body"><span class="quick-title">Explore Chords</span><span class="quick-desc">Play &amp; visualize harmony on the keyboard</span></span>
+                <span class="quick-arrow">→</span>
               </button>
               <button class="quick-card" onclick="quickUpload()">
                 <span class="quick-ico qi-amber">⬆️</span>
-                <span class="quick-title">Upload Score</span>
-                <span class="quick-desc">Analyze your own sheet music</span>
+                <span class="quick-body"><span class="quick-title">Upload a Score</span><span class="quick-desc">Analyze your own sheet music (PDF)</span></span>
+                <span class="quick-arrow">→</span>
               </button>
             </div>
           </section>
 
-          <div class="dash-cols">
-            <section class="dash-section">
-              <h2 class="dash-h2">Try asking</h2>
-              <div class="ask-chips">
-                <button class="ask-chip" onclick="fillChip(this)">Analyze this harmony</button>
-                <button class="ask-chip" onclick="fillChip(this)">Explain the chord progression</button>
-                <button class="ask-chip" onclick="fillChip(this)">Identify the key</button>
-                <button class="ask-chip" onclick="fillChip(this)">What is the circle of fifths?</button>
-                <button class="ask-chip" onclick="fillChip(this)">How do I build a ii–V–I in jazz?</button>
-              </div>
-            </section>
-
-            <section class="dash-section">
-              <h2 class="dash-h2">Recent activity</h2>
-              <div id="recent-activity" class="recent-activity"></div>
-            </section>
-          </div>
+          <section class="dash-section" id="recent-section">
+            <h2 class="dash-h2">Jump back in</h2>
+            <div id="recent-activity" class="recent-activity"></div>
+          </section>
         </div>
       </div>
 
@@ -321,9 +309,17 @@
         <p class="cp-empty-sub">Choose a score from your library to see its key, time signature, tempo, difficulty and more.</p>
       </div>
       <div id="cp-insights-content" class="hidden">
-        <div class="insight-piece">
-          <span class="insight-piece-name" id="insight-piece-name"></span>
-          <span class="insight-loading hidden" id="insight-loading">Analyzing…</span>
+        <div class="insight-preview hidden" id="insight-preview" onclick="switchCP('score')" title="Open full score">
+          <div class="insight-preview-ph"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <img id="insight-preview-img" alt="" onload="this.classList.add('loaded')" onerror="this.style.display='none'"/>
+          <span class="insight-preview-expand">⤢ View full score</span>
+        </div>
+        <div class="insight-head">
+          <div class="insight-piece">
+            <span class="insight-piece-name" id="insight-piece-name"></span>
+            <span class="insight-loading hidden" id="insight-loading">Analyzing…</span>
+          </div>
+          <div class="insight-badges" id="insight-badges"></div>
         </div>
         <div class="insight-grid" id="insight-grid"></div>
         <div class="insight-block">
@@ -498,7 +494,6 @@ function quickAnalyze(){const s=document.getElementById('library-search');s.focu
 function quickLearn(){const ta=document.getElementById('user-input');ta.value='Explain the circle of fifths and how key signatures work.';autoResize(ta);ta.focus();}
 function quickChords(){if(!pianoVisible)togglePiano();}
 function quickUpload(){document.getElementById('file-input').click();}
-function fillChip(btn){const ta=document.getElementById('user-input');ta.value=btn.textContent;autoResize(ta);ta.focus();}
 
 // ═══ Context Panel ════════════════════════════════════════
 const sv={source:null,identifier:null,page:0,totalPages:1,name:''};
@@ -584,6 +579,12 @@ function renderInsights(name,data){
   document.getElementById('cp-insights-empty').classList.add('hidden');
   document.getElementById('cp-insights-content').classList.remove('hidden');
   document.getElementById('insight-piece-name').textContent=name;
+  const badges=[];
+  if(data.key)badges.push(`<span class="ins-badge ib-key">🎼 ${data.key}</span>`);
+  if(data.difficulty){const dcls=(data.difficulty||'').toLowerCase();badges.push(`<span class="ins-badge diff-${dcls}">📈 ${data.difficulty}</span>`);}
+  if(data.style)badges.push(`<span class="ins-badge ib-style">🎷 ${data.style}</span>`);
+  if(data.time_signature)badges.push(`<span class="ins-badge">⏱ ${data.time_signature}</span>`);
+  const bw=document.getElementById('insight-badges'); if(bw)bw.innerHTML=badges.join('');
   const fields=[
     {l:'Key',v:data.key,i:'🎼'},{l:'Time',v:data.time_signature,i:'⏱'},
     {l:'Tempo',v:data.tempo,i:'🎚'},{l:'Style',v:data.style,i:'🎷'},
@@ -609,6 +610,12 @@ function renderInsights(name,data){
     :`Ask the tutor about the harmony, form, or key relationships in "${name}".`;
 }
 function fillChipText(t){const ta=document.getElementById('user-input');ta.value=t;autoResize(ta);switchTab('chat');ta.focus();}
+function setInsightPreview(url){
+  const box=document.getElementById('insight-preview'),img=document.getElementById('insight-preview-img');
+  if(!box||!img)return;
+  box.classList.remove('hidden'); img.classList.remove('loaded'); img.style.display=''; img.src=url;
+}
+function clearInsightPreview(){const box=document.getElementById('insight-preview');if(box)box.classList.add('hidden');}
 
 // ═══ Piece Selection ══════════════════════════════════════
 async function selectPiece(name){
@@ -628,7 +635,7 @@ async function selectPiece(name){
   // Score tab preload
   try{
     const info=await fetch(`/pdf-info?source=library&name=${encodeURIComponent(name+'.pdf')}`).then(r=>r.json());
-    if(!info.error){sv.source='library';sv.identifier=name+'.pdf';sv.name=name;sv.totalPages=info.pages;sv.page=0;document.getElementById('cp-score-empty').classList.add('hidden');document.getElementById('cp-score-content').classList.remove('hidden');loadSVPage(0);}
+    if(!info.error){sv.source='library';sv.identifier=name+'.pdf';sv.name=name;sv.totalPages=info.pages;sv.page=0;document.getElementById('cp-score-empty').classList.add('hidden');document.getElementById('cp-score-content').classList.remove('hidden');loadSVPage(0);setInsightPreview('/pdf-page?source=library&name='+encodeURIComponent(name+'.pdf')+'&page=0');}
   }catch(_){}
   try{
     const data=await fetch('/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({piece_name:name})}).then(r=>r.json());
@@ -669,6 +676,7 @@ async function uploadFile(file){
     document.getElementById('insight-piece-name').textContent=activePiece;
     document.getElementById('insight-loading').classList.remove('hidden');
     loadSVPage(0);
+    setInsightPreview('/pdf-page?source=upload&sheet_id='+encodeURIComponent(activeSheetId)+'&page=0');
     try{
       const ad=await fetch('/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({piece_name:activePiece,sheet_id:activeSheetId})}).then(r=>r.json());
       document.getElementById('insight-loading').classList.add('hidden');
@@ -684,6 +692,7 @@ function clearSheet(){
   document.getElementById('topbar-title').textContent='Musici𝄞nator';
   document.getElementById('suggested-strip').classList.add('hidden');
   document.getElementById('file-input').value='';
+  clearInsightPreview();
 }
 
 // ═══ Suggested Questions ══════════════════════════════════
