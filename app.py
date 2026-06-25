@@ -25,6 +25,7 @@ indexing_status = {
 }
 
 uploaded_sheets = {}
+library_page_cache = {}   # {(pdf_path, page_num): jpeg_bytes}
 
 
 def extract_text_from_pdf(filepath):
@@ -438,6 +439,67 @@ Return ONLY a JSON array of 4 strings: ["q1", "q2", "q3", "q4"]"""
             f"What time signature does it use?",
             f"What makes this piece musically interesting?",
         ]})
+
+
+@app.route("/pdf-page")
+def pdf_page():
+    source = request.args.get("source", "")
+    page_num = int(request.args.get("page", 0))
+
+    if source == "upload":
+        sheet_id = request.args.get("sheet_id", "")
+        sheet = uploaded_sheets.get(sheet_id)
+        if not sheet or page_num >= len(sheet.get("images", [])):
+            return "Not found", 404
+        img_bytes = base64.b64decode(sheet["images"][page_num])
+        return Response(img_bytes, content_type="image/jpeg")
+
+    elif source == "library":
+        pdf_name = request.args.get("name", "")
+        pdf_path = os.path.join(os.getcwd(), pdf_name)
+        if not os.path.exists(pdf_path):
+            return "Not found", 404
+        cache_key = (pdf_path, page_num)
+        if cache_key in library_page_cache:
+            return Response(library_page_cache[cache_key], content_type="image/jpeg")
+        try:
+            doc = pdfium.PdfDocument(pdf_path)
+            if page_num >= len(doc):
+                return "Page not found", 404
+            page = doc[page_num]
+            bitmap = page.render(scale=2.0)
+            pil_image = bitmap.to_pil()
+            buf = io.BytesIO()
+            pil_image.save(buf, format="JPEG", quality=85)
+            img_bytes = buf.getvalue()
+            library_page_cache[cache_key] = img_bytes
+            return Response(img_bytes, content_type="image/jpeg")
+        except Exception as e:
+            return f"Error: {e}", 500
+
+    return "Bad request", 400
+
+
+@app.route("/pdf-info")
+def pdf_info():
+    source = request.args.get("source", "")
+    if source == "upload":
+        sheet_id = request.args.get("sheet_id", "")
+        sheet = uploaded_sheets.get(sheet_id)
+        if not sheet:
+            return jsonify({"error": "Not found"}), 404
+        return jsonify({"pages": sheet["pages"], "name": sheet["filename"]})
+    elif source == "library":
+        pdf_name = request.args.get("name", "")
+        pdf_path = os.path.join(os.getcwd(), pdf_name)
+        if not os.path.exists(pdf_path):
+            return jsonify({"error": "Not found"}), 404
+        try:
+            doc = pdfium.PdfDocument(pdf_path)
+            return jsonify({"pages": len(doc), "name": pdf_name.replace(".pdf", "")})
+        except Exception as e:
+            return jsonify({"error": str(e)}), 500
+    return jsonify({"error": "Bad source"}), 400
 
 
 threading.Thread(target=load_and_index_pdfs, daemon=True).start()
