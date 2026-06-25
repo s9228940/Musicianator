@@ -8,159 +8,186 @@
 </head>
 <body>
 
-<!-- ═══ Background Layer ═══ -->
-<canvas id="bg-canvas" aria-hidden="true"></canvas>
 <div class="bg-staff" aria-hidden="true"></div>
-<div class="glow-orbs" aria-hidden="true">
-  <div class="glow-orb" style="width:500px;height:500px;left:-80px;top:-100px;background:radial-gradient(circle,rgba(59,130,246,0.18),transparent 70%);--dur:11s;--delay:0s;"></div>
-  <div class="glow-orb" style="width:400px;height:400px;right:-60px;top:40%;background:radial-gradient(circle,rgba(99,102,241,0.14),transparent 70%);--dur:14s;--delay:4s;"></div>
-  <div class="glow-orb" style="width:350px;height:350px;left:35%;bottom:-80px;background:radial-gradient(circle,rgba(29,78,216,0.15),transparent 70%);--dur:9s;--delay:7s;"></div>
-</div>
-<div class="float-notes" aria-hidden="true">
-  <span class="fn" style="--x:6%;--dur:20s;--delay:0s;--fs:18px;">♩</span>
-  <span class="fn" style="--x:18%;--dur:26s;--delay:5s;--fs:22px;">♪</span>
-  <span class="fn" style="--x:31%;--dur:17s;--delay:9s;--fs:14px;">♫</span>
-  <span class="fn" style="--x:47%;--dur:23s;--delay:2s;--fs:20px;">𝄞</span>
-  <span class="fn" style="--x:61%;--dur:28s;--delay:13s;--fs:16px;">♬</span>
-  <span class="fn" style="--x:74%;--dur:21s;--delay:7s;--fs:22px;">♩</span>
-  <span class="fn" style="--x:86%;--dur:18s;--delay:16s;--fs:16px;">♪</span>
-  <span class="fn" style="--x:93%;--dur:24s;--delay:3s;--fs:13px;">𝄢</span>
-</div>
+<div class="bg-vignette" aria-hidden="true"></div>
 
-<!-- ═══ App ═══ -->
 <div class="app" id="app-root">
 
-  <!-- ─── Sidebar ─── -->
+  <!-- ═══════════ Sidebar ═══════════ -->
   <aside class="sidebar">
-    <div class="sidebar-header">
-      <div class="logo">
+    <div class="brand">
+      <div class="brand-mark">
         <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="2" y="38" width="6" height="20" rx="1.5" fill="#60a5fa"/>
-          <rect x="10" y="30" width="6" height="28" rx="1.5" fill="#93c5fd"/>
-          <rect x="18" y="34" width="6" height="24" rx="1.5" fill="#60a5fa"/>
-          <rect x="26" y="26" width="6" height="32" rx="1.5" fill="#93c5fd"/>
-          <rect x="34" y="32" width="6" height="26" rx="1.5" fill="#60a5fa"/>
-          <rect x="7" y="30" width="3" height="18" rx="1" fill="#1e3a8a"/>
-          <rect x="23" y="26" width="3" height="22" rx="1" fill="#1e3a8a"/>
-          <rect x="39" y="32" width="3" height="16" rx="1" fill="#1e3a8a"/>
-          <path d="M44 36 C44 28 50 20 56 18 C52 22 51 28 53 32 C55 36 52 42 48 42 C45.5 42 44 39.5 44 36Z" fill="#bfdbfe" stroke="#60a5fa" stroke-width="1"/>
-          <line x1="44" y1="36" x2="44" y2="58" stroke="#93c5fd" stroke-width="2" stroke-linecap="round"/>
-          <circle cx="44" cy="56" r="3" fill="#60a5fa"/>
+          <rect x="4" y="40" width="6" height="18" rx="2" fill="currentColor" opacity="0.55"/>
+          <rect x="13" y="32" width="6" height="26" rx="2" fill="currentColor" opacity="0.8"/>
+          <rect x="22" y="36" width="6" height="22" rx="2" fill="currentColor" opacity="0.65"/>
+          <rect x="31" y="28" width="6" height="30" rx="2" fill="currentColor"/>
+          <path d="M42 36 C42 28 48 20 55 18 C50 23 49 28 51 33 C53 37 50 43 46 43 C43.2 43 42 40 42 36Z" fill="currentColor" opacity="0.9"/>
+          <line x1="42" y1="36" x2="42" y2="57" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="42" cy="55" r="3.2" fill="currentColor"/>
         </svg>
       </div>
-      <h1>Musici𝄞nator</h1>
-      <p class="tagline">Your AI Music Theory Tutor</p>
-    </div>
-
-    <div class="upload-section">
-      <h3>🎼 Upload Sheet Music</h3>
-      <div class="upload-zone" id="upload-zone">
-        <input type="file" id="file-input" accept=".pdf" style="display:none" onchange="handleFileSelect(event)" />
-        <div class="upload-content" onclick="document.getElementById('file-input').click()">
-          <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <p>Click or drag a PDF here</p>
-          <span>Sheet music · PDF only</span>
-        </div>
-      </div>
-      <div id="upload-status" class="upload-status hidden"></div>
-      <div id="sheet-info" class="sheet-info hidden">
-        <div class="sheet-card">
-          <span class="sheet-icon">🎵</span>
-          <div class="sheet-details"><strong id="sheet-name"></strong><span id="sheet-pages"></span></div>
-          <button class="sheet-view-btn" onclick="openUploadViewer()" title="View sheet music">👁</button>
-          <button onclick="clearSheet()" title="Remove">✕</button>
-        </div>
+      <div class="brand-text">
+        <span class="brand-name">Musici𝄞nator</span>
+        <span class="brand-sub">AI Music Theory Tutor</span>
       </div>
     </div>
 
-    <div class="analysis-panel hidden" id="analysis-panel">
-      <div class="analysis-panel-header">
-        <h3>🎼 Score Analysis</h3>
-        <span id="analysis-loading" class="analysis-loading hidden">Analyzing…</span>
+    <div class="search-box">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="library-search" placeholder="Search your library…" oninput="filterLibrary(this.value)" autocomplete="off" spellcheck="false"/>
+    </div>
+
+    <div class="upload-zone" id="upload-zone">
+      <input type="file" id="file-input" accept=".pdf" style="display:none" onchange="handleFileSelect(event)" />
+      <div class="upload-content" onclick="document.getElementById('file-input').click()">
+        <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <p>Upload a score</p>
+        <span>Drag &amp; drop or click · PDF</span>
       </div>
-      <div class="analysis-piece-name" id="analysis-piece-name"></div>
-      <div class="analysis-grid" id="analysis-grid"></div>
-      <div class="sections-row" id="sections-row"></div>
-      <p class="analysis-note">Generated automatically.</p>
+    </div>
+    <div id="upload-status" class="upload-status hidden"></div>
+    <div id="sheet-info" class="sheet-info hidden">
+      <div class="sheet-card">
+        <span class="sheet-icon">🎵</span>
+        <div class="sheet-details"><strong id="sheet-name"></strong><span id="sheet-pages"></span></div>
+        <button class="ghost-icon" onclick="openUploadViewer()" title="View score">👁</button>
+        <button class="ghost-icon" onclick="clearSheet()" title="Remove">✕</button>
+      </div>
     </div>
 
-    <div class="library-section">
-      <h3>📚 Library</h3>
-      <div id="loading-status" class="status-badge loading">Indexing PDFs…</div>
-      <ul id="pdf-list" class="pdf-list"></ul>
+    <div class="sidebar-section library-block">
+      <div class="section-head">
+        <span class="section-title">Library</span>
+        <span id="library-count" class="section-count">—</span>
+      </div>
+      <div id="library-status" class="lib-status">Indexing…</div>
+      <div id="library-list" class="library-list"></div>
+      <div id="library-empty" class="lib-search-empty hidden">No pieces match your search.</div>
     </div>
 
-    <div class="progress-section">
-      <h3>📈 Progress</h3>
+    <div class="sidebar-section progress-block">
+      <div class="staff-divider"><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="section-head"><span class="section-title">Your Progress</span></div>
       <div class="progress-stats">
-        <div class="stat-box"><span class="stat-num" id="stat-questions">0</span><span class="stat-label">Questions</span></div>
-        <div class="stat-box"><span class="stat-num" id="stat-pieces">0</span><span class="stat-label">Explored</span></div>
-        <div class="stat-box"><span class="stat-num" id="stat-quizzes">0</span><span class="stat-label">Quizzes</span></div>
+        <div class="stat-pill"><span class="stat-num" id="stat-questions">0</span><span class="stat-label">Questions</span></div>
+        <div class="stat-pill"><span class="stat-num" id="stat-pieces">0</span><span class="stat-label">Explored</span></div>
+        <div class="stat-pill"><span class="stat-num" id="stat-quizzes">0</span><span class="stat-label">Quizzes</span></div>
       </div>
-      <div id="recent-pieces" class="recent-pieces"></div>
-      <button class="reset-btn" onclick="resetProgress()">Reset Progress</button>
+      <button class="text-btn" onclick="resetProgress()">Reset progress</button>
     </div>
   </aside>
 
-  <!-- ─── Main Chat Area ─── -->
-  <main class="chat-area">
+  <!-- ═══════════ Main ═══════════ -->
+  <main class="main">
 
-    <div class="chat-header">
-      <div class="maestro-avatar">
-        <svg viewBox="0 0 40 40" fill="none"><rect x="3" y="24" width="4" height="12" rx="1" fill="#60a5fa"/><rect x="9" y="19" width="4" height="17" rx="1" fill="#93c5fd"/><rect x="15" y="22" width="4" height="14" rx="1" fill="#60a5fa"/><rect x="21" y="16" width="4" height="20" rx="1" fill="#93c5fd"/><rect x="8" y="19" width="2" height="11" rx="0.5" fill="#1e3a8a"/><rect x="20" y="16" width="2" height="14" rx="0.5" fill="#1e3a8a"/><path d="M27 22 C27 17 31 12 35 11 C33 14 32.5 17 34 20 C35 22 33 26 30 26 C28.2 26 27 24.3 27 22Z" fill="#bfdbfe" stroke="#60a5fa" stroke-width="0.8"/><line x1="27" y1="22" x2="27" y2="36" stroke="#93c5fd" stroke-width="1.5" stroke-linecap="round"/><circle cx="27" cy="35" r="2" fill="#60a5fa"/></svg>
-      </div>
-      <div class="header-info">
-        <h2>Musici𝄞nator</h2>
-        <div class="header-status">
-          <span class="status-dot" id="status-dot"></span>
-          <span id="status-text">Connecting…</span>
+    <header class="topbar">
+      <div class="topbar-piece">
+        <div class="topbar-avatar">
+          <svg viewBox="0 0 40 40" fill="none"><rect x="4" y="25" width="4" height="11" rx="1.5" fill="currentColor" opacity="0.55"/><rect x="11" y="20" width="4" height="16" rx="1.5" fill="currentColor" opacity="0.8"/><rect x="18" y="16" width="4" height="20" rx="1.5" fill="currentColor"/><path d="M26 22 C26 17 30 12 35 11 C31 14.5 30.5 17 32 20 C33 22 31 26 28 26 C26.2 26 26 24 26 22Z" fill="currentColor" opacity="0.9"/><line x1="26" y1="22" x2="26" y2="36" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="26" cy="35" r="2" fill="currentColor"/></svg>
+        </div>
+        <div class="topbar-info">
+          <span class="topbar-title" id="topbar-title">Musici𝄞nator</span>
+          <span class="topbar-status"><span class="status-dot" id="status-dot"></span><span id="status-text">Connecting…</span></span>
         </div>
       </div>
-      <div id="active-sheet-badge" class="active-sheet-badge hidden">
-        <span>🎵</span><span id="active-sheet-name">Sheet loaded</span>
+      <div class="topbar-actions">
+        <button class="action-chip" onclick="togglePiano()" id="piano-btn"><span class="ac-key">🎹</span> Piano</button>
+        <button class="action-chip" onclick="toggleContextPanel()" id="panel-btn"><span class="ac-key">📊</span> Insights</button>
       </div>
-      <div class="header-actions">
-        <button class="icon-btn" onclick="togglePiano()" title="Piano Keyboard" id="piano-btn">🎹</button>
-        <button class="icon-btn" onclick="toggleViewer()" title="Toggle Sheet Viewer" id="viewer-btn">📄</button>
-      </div>
-    </div>
+    </header>
 
-    <div class="tab-bar">
-      <button class="tab-btn active" data-tab="chat" onclick="switchTab('chat')">💬 Chat</button>
-      <button class="tab-btn" data-tab="practice" onclick="switchTab('practice')">🎯 Practice</button>
-    </div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="chat" onclick="switchTab('chat')">Chat</button>
+      <button class="tab" data-tab="practice" onclick="switchTab('practice')">Practice</button>
+    </nav>
 
     <!-- ── Chat Tab ── -->
     <div id="tab-chat" class="tab-panel">
 
       <div class="piano-widget hidden" id="piano-widget">
         <div class="piano-top-bar">
-          <span class="piano-title">🎹 Piano</span>
+          <span class="piano-title">🎹 Keyboard</span>
           <div class="chord-input-row">
-            <input type="text" id="chord-input" placeholder="Highlight chord: Dm7, G7…" oninput="onChordInput(this.value)" autocomplete="off" spellcheck="false"/>
-            <button class="clear-chord-btn" onclick="clearHighlights()">Clear</button>
+            <input type="text" id="chord-input" placeholder="Highlight a chord — Dm7, G7…" oninput="onChordInput(this.value)" autocomplete="off" spellcheck="false"/>
+            <button class="mini-btn" onclick="clearHighlights()">Clear</button>
           </div>
           <div class="piano-legend">
-            <div class="legend-item"><div class="leg-dot root-dot"></div>Root</div>
-            <div class="legend-item"><div class="leg-dot tone-dot"></div>Tone</div>
-            <div class="legend-item"><div class="leg-dot played-dot"></div>Played</div>
+            <span class="legend-item"><i class="leg-dot root-dot"></i>Root</span>
+            <span class="legend-item"><i class="leg-dot tone-dot"></i>Tone</span>
+            <span class="legend-item"><i class="leg-dot played-dot"></i>Played</span>
           </div>
-          <button class="icon-btn close-piano" onclick="togglePiano()">✕</button>
+          <button class="ghost-icon" onclick="togglePiano()">✕</button>
         </div>
         <div class="piano-chord-display" id="chord-display"></div>
-        <div class="piano-hint">Click keys to add notes to your message ↓</div>
+        <div class="piano-hint">Click keys to add notes to your message below ↓</div>
         <div class="piano-scroll"><div class="piano-keys" id="piano-keys"></div></div>
       </div>
 
-      <div class="messages" id="messages">
-        <div class="message assistant">
-          <div class="avatar"><svg viewBox="0 0 28 28" fill="none"><rect x="2" y="17" width="3" height="9" rx="0.8" fill="#60a5fa"/><rect x="7" y="13" width="3" height="13" rx="0.8" fill="#93c5fd"/><rect x="12" y="15" width="3" height="11" rx="0.8" fill="#60a5fa"/><path d="M18 14 C18 11 20.5 8 23 7 C21.5 9 21.5 11 22.5 13 C23 14 22 16.5 20 16.5 C18.8 16.5 18 15.5 18 14Z" fill="#bfdbfe" stroke="#60a5fa" stroke-width="0.6"/><line x1="18" y1="14" x2="18" y2="24" stroke="#93c5fd" stroke-width="1.2" stroke-linecap="round"/><circle cx="18" cy="23.5" r="1.5" fill="#60a5fa"/></svg></div>
-          <div class="bubble">
-            <p>Hello! I'm <strong>Musici𝄞nator</strong>, your AI music theory tutor.</p>
-            <p>📄 Click <strong>View (👁)</strong> next to any piece to open the sheet music viewer alongside the chat. Click piano keys to add notes to your message. Switch to <strong>Practice</strong> for timed quizzes! 🎶</p>
+      <!-- Dashboard (no active conversation) -->
+      <div class="dashboard" id="dashboard">
+        <div class="dash-inner">
+          <section class="welcome-card">
+            <div class="welcome-top">
+              <div class="welcome-badge">𝄞 Welcome</div>
+              <h1>What shall we explore today?</h1>
+              <p>Ask about any piece, analyze harmony, drill theory, or upload your own score. Your AI tutor is ready.</p>
+            </div>
+            <div class="welcome-metrics">
+              <div class="metric"><span class="metric-num" id="metric-scores">—</span><span class="metric-lbl">Scores indexed</span></div>
+              <div class="metric"><span class="metric-num" id="metric-passages">—</span><span class="metric-lbl">Passages</span></div>
+              <div class="metric"><span class="metric-num" id="metric-explored">0</span><span class="metric-lbl">You've explored</span></div>
+            </div>
+          </section>
+
+          <section class="dash-section">
+            <h2 class="dash-h2">Quick actions</h2>
+            <div class="quick-grid">
+              <button class="quick-card" onclick="quickAnalyze()">
+                <span class="quick-ico qi-blue">🔍</span>
+                <span class="quick-title">Analyze a Piece</span>
+                <span class="quick-desc">Pick a score for a full breakdown</span>
+              </button>
+              <button class="quick-card" onclick="quickLearn()">
+                <span class="quick-ico qi-violet">📖</span>
+                <span class="quick-title">Learn Theory</span>
+                <span class="quick-desc">Concepts explained clearly</span>
+              </button>
+              <button class="quick-card" onclick="quickChords()">
+                <span class="quick-ico qi-teal">🎹</span>
+                <span class="quick-title">Explore Chords</span>
+                <span class="quick-desc">Play & visualize harmony</span>
+              </button>
+              <button class="quick-card" onclick="quickUpload()">
+                <span class="quick-ico qi-amber">⬆️</span>
+                <span class="quick-title">Upload Score</span>
+                <span class="quick-desc">Analyze your own sheet music</span>
+              </button>
+            </div>
+          </section>
+
+          <div class="dash-cols">
+            <section class="dash-section">
+              <h2 class="dash-h2">Try asking</h2>
+              <div class="ask-chips">
+                <button class="ask-chip" onclick="fillChip(this)">Analyze this harmony</button>
+                <button class="ask-chip" onclick="fillChip(this)">Explain the chord progression</button>
+                <button class="ask-chip" onclick="fillChip(this)">Identify the key</button>
+                <button class="ask-chip" onclick="fillChip(this)">What is the circle of fifths?</button>
+                <button class="ask-chip" onclick="fillChip(this)">How do I build a ii–V–I in jazz?</button>
+              </div>
+            </section>
+
+            <section class="dash-section">
+              <h2 class="dash-h2">Recent activity</h2>
+              <div id="recent-activity" class="recent-activity"></div>
+            </section>
           </div>
         </div>
       </div>
+
+      <!-- Conversation -->
+      <div class="messages hidden" id="messages"></div>
 
       <div class="suggested-strip hidden" id="suggested-strip">
         <span class="suggested-label">💡</span>
@@ -172,10 +199,10 @@
         <div class="input-row">
           <textarea id="user-input" placeholder="Ask about music theory, a piece, or click piano keys to add notes…" rows="1" onkeydown="handleKeydown(event)" oninput="autoResize(this)"></textarea>
           <button id="send-btn" onclick="sendMessage()" title="Send">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
           </button>
         </div>
-        <p class="input-hint">Press <kbd>Enter</kbd> to send · <kbd>Shift+Enter</kbd> for new line</p>
+        <p class="input-hint"><kbd>Enter</kbd> to send · <kbd>Shift</kbd>+<kbd>Enter</kbd> for new line</p>
       </div>
     </div>
 
@@ -191,35 +218,35 @@
         <div class="setup-section">
           <label class="setup-label">Choose a Topic</label>
           <div class="topic-grid" id="topic-grid">
-            <button class="topic-btn active" data-id="key signatures" onclick="selectTopic(this)">🎵<span>Key Signatures</span></button>
-            <button class="topic-btn" data-id="chord progressions" onclick="selectTopic(this)">🎸<span>Chord Progressions</span></button>
-            <button class="topic-btn" data-id="intervals" onclick="selectTopic(this)">📏<span>Intervals</span></button>
-            <button class="topic-btn" data-id="scales and modes" onclick="selectTopic(this)">🎼<span>Scales & Modes</span></button>
-            <button class="topic-btn" data-id="rhythm and time signatures" onclick="selectTopic(this)">🥁<span>Rhythm & Time Sigs</span></button>
-            <button class="topic-btn" data-id="note names" onclick="selectTopic(this)">📝<span>Note Names</span></button>
-            <button class="topic-btn" data-id="chord types and spelling" onclick="selectTopic(this)">🎹<span>Chord Types</span></button>
+            <button class="topic-btn active" data-id="key signatures" onclick="selectTopic(this)"><span class="topic-emoji">🎵</span><span>Key Signatures</span></button>
+            <button class="topic-btn" data-id="chord progressions" onclick="selectTopic(this)"><span class="topic-emoji">🎸</span><span>Chord Progressions</span></button>
+            <button class="topic-btn" data-id="intervals" onclick="selectTopic(this)"><span class="topic-emoji">📏</span><span>Intervals</span></button>
+            <button class="topic-btn" data-id="scales and modes" onclick="selectTopic(this)"><span class="topic-emoji">🎼</span><span>Scales &amp; Modes</span></button>
+            <button class="topic-btn" data-id="rhythm and time signatures" onclick="selectTopic(this)"><span class="topic-emoji">🥁</span><span>Rhythm &amp; Time Sigs</span></button>
+            <button class="topic-btn" data-id="note names" onclick="selectTopic(this)"><span class="topic-emoji">📝</span><span>Note Names</span></button>
+            <button class="topic-btn" data-id="chord types and spelling" onclick="selectTopic(this)"><span class="topic-emoji">🎹</span><span>Chord Types</span></button>
           </div>
         </div>
         <div class="setup-row">
           <div class="setup-section setup-half">
             <label class="setup-label">Difficulty</label>
-            <div class="diff-btns">
-              <button class="diff-btn" data-d="beginner" onclick="selectDifficulty(this)">Beginner</button>
-              <button class="diff-btn active" data-d="intermediate" onclick="selectDifficulty(this)">Intermediate</button>
-              <button class="diff-btn" data-d="advanced" onclick="selectDifficulty(this)">Advanced</button>
+            <div class="seg-btns">
+              <button class="seg-btn" data-d="beginner" onclick="selectDifficulty(this)">Beginner</button>
+              <button class="seg-btn active" data-d="intermediate" onclick="selectDifficulty(this)">Intermediate</button>
+              <button class="seg-btn" data-d="advanced" onclick="selectDifficulty(this)">Advanced</button>
             </div>
           </div>
           <div class="setup-section setup-half">
             <label class="setup-label">Session Length</label>
-            <div class="length-btns">
-              <button class="length-btn active" data-n="5" onclick="selectLength(this)">5 Q</button>
-              <button class="length-btn" data-n="10" onclick="selectLength(this)">10 Q</button>
-              <button class="length-btn" data-n="15" onclick="selectLength(this)">15 Q</button>
-              <button class="length-btn" data-n="20" onclick="selectLength(this)">20 Q</button>
+            <div class="seg-btns">
+              <button class="seg-btn active" data-n="5" onclick="selectLength(this)">5</button>
+              <button class="seg-btn" data-n="10" onclick="selectLength(this)">10</button>
+              <button class="seg-btn" data-n="15" onclick="selectLength(this)">15</button>
+              <button class="seg-btn" data-n="20" onclick="selectLength(this)">20</button>
             </div>
           </div>
         </div>
-        <button class="start-btn" onclick="startPractice()">▶&nbsp; Start Practice Session</button>
+        <button class="primary-btn" onclick="startPractice()">▶&nbsp; Start Practice Session</button>
         <div class="best-scores" id="best-scores"></div>
       </div>
 
@@ -239,7 +266,7 @@
         </div>
         <div class="answer-area" id="answer-area">
           <input type="text" id="pr-answer" class="answer-input" placeholder="Your answer…" onkeydown="if(event.key==='Enter'&&!pr.answered)submitAnswer()" autocomplete="off" spellcheck="false"/>
-          <button class="submit-btn" id="pr-submit" onclick="submitAnswer()">Submit</button>
+          <button class="primary-btn compact" id="pr-submit" onclick="submitAnswer()">Submit</button>
         </div>
         <div class="hint-area">
           <button class="hint-btn" id="hint-btn" onclick="showHint()">💡 Show Hint</button>
@@ -252,7 +279,7 @@
           <div class="fb-time" id="fb-time"></div>
           <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next Question →</button>
         </div>
-        <button class="quit-btn" onclick="showSetup()">✕ End Session</button>
+        <button class="text-btn center" onclick="showSetup()">✕ End Session</button>
       </div>
 
       <div id="practice-results" class="practice-screen hidden">
@@ -262,56 +289,87 @@
         <div class="results-stats-grid" id="results-stats-grid"></div>
         <div class="results-review" id="results-review"></div>
         <div class="results-actions">
-          <button class="start-btn" onclick="startPractice()">Practice Again</button>
+          <button class="primary-btn" onclick="startPractice()">Practice Again</button>
           <button class="outline-btn" onclick="showSetup()">Change Topic</button>
         </div>
       </div>
 
-    </div><!-- end tab-practice -->
-
+    </div>
   </main>
 
-  <!-- ─── Sheet Viewer Panel ─── -->
-  <div id="sheet-viewer" class="sheet-viewer hidden">
-    <div class="sv-header">
-      <div class="sv-title-row">
-        <span class="sv-icon">🎼</span>
-        <span class="sv-title" id="sv-title">Sheet Music</span>
-        <button class="icon-btn sv-close" onclick="closeViewer()" title="Close viewer">✕</button>
+  <!-- ═══════════ Context Panel (right) ═══════════ -->
+  <aside id="context-panel" class="context-panel hidden">
+    <div class="cp-header">
+      <div class="cp-tabs">
+        <button class="cp-tab active" data-cp="insights" onclick="switchCP('insights')">Insights</button>
+        <button class="cp-tab" data-cp="score" onclick="switchCP('score')">Score</button>
       </div>
-      <div class="sv-nav">
-        <button class="sv-nav-btn" id="sv-prev" onclick="goPage(-1)">‹</button>
-        <span class="sv-page-info" id="sv-page-info">Page 1 of 1</span>
-        <button class="sv-nav-btn" id="sv-next" onclick="goPage(1)">›</button>
-      </div>
+      <button class="ghost-icon" onclick="closeContextPanel()" title="Close">✕</button>
     </div>
-    <div class="sv-body" id="sv-body">
-      <div class="sv-loading" id="sv-loading">
-        <span class="typing-dots"><span></span><span></span><span></span></span>
-        <span>Loading page…</span>
-      </div>
-      <img class="sv-img hidden" id="sv-img" alt="Sheet music page" onload="svImgLoaded()" onerror="svImgError()" />
-      <div class="sv-error hidden" id="sv-error">⚠ Failed to load page</div>
-    </div>
-    <div class="sv-footer">
-      <button class="sv-ask-btn" onclick="askAboutPage()">💬 Ask about this page</button>
-    </div>
-  </div>
 
-</div><!-- end .app -->
+    <!-- Insights view -->
+    <div id="cp-insights" class="cp-view">
+      <div class="cp-empty" id="cp-insights-empty">
+        <div class="cp-empty-art">
+          <div class="staff-divider sm"><span></span><span></span><span></span><span></span><span></span></div>
+          <span class="cp-empty-note">𝄞</span>
+        </div>
+        <p class="cp-empty-title">No piece selected</p>
+        <p class="cp-empty-sub">Choose a score from your library to see its key, time signature, tempo, difficulty and more.</p>
+      </div>
+      <div id="cp-insights-content" class="hidden">
+        <div class="insight-piece">
+          <span class="insight-piece-name" id="insight-piece-name"></span>
+          <span class="insight-loading hidden" id="insight-loading">Analyzing…</span>
+        </div>
+        <div class="insight-grid" id="insight-grid"></div>
+        <div class="insight-block">
+          <div class="ib-head"><span>Chord complexity</span><span class="ib-tag">estimated</span></div>
+          <div class="complexity-bar"><div class="complexity-fill" id="complexity-fill" style="width:0%"></div></div>
+          <span class="complexity-label" id="complexity-label">—</span>
+        </div>
+        <div class="insight-block">
+          <div class="ib-head"><span>Related concepts</span><span class="ib-tag">suggested</span></div>
+          <div class="concept-chips" id="concept-chips"></div>
+        </div>
+        <div class="ai-insight-card" id="ai-insight-card">
+          <div class="aic-head"><span class="aic-spark">✦</span> AI Insight</div>
+          <p class="aic-body" id="aic-body">Select a piece to surface a musical observation.</p>
+        </div>
+        <button class="outline-btn full" onclick="askAboutPiece()">💬 Ask about this piece</button>
+      </div>
+    </div>
+
+    <!-- Score view -->
+    <div id="cp-score" class="cp-view hidden">
+      <div class="cp-empty" id="cp-score-empty">
+        <div class="cp-empty-art">
+          <div class="sheet-placeholder"><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+        <p class="cp-empty-title">No score open</p>
+        <p class="cp-empty-sub">Click 👁 on any library piece or your uploaded score to view its pages here.</p>
+      </div>
+      <div id="cp-score-content" class="hidden">
+        <div class="sv-nav">
+          <button class="sv-nav-btn" id="sv-prev" onclick="goPage(-1)">‹</button>
+          <span class="sv-page-info" id="sv-page-info">Page 1 of 1</span>
+          <button class="sv-nav-btn" id="sv-next" onclick="goPage(1)">›</button>
+        </div>
+        <div class="sv-body" id="sv-body">
+          <div class="sv-loading" id="sv-loading"><span class="typing-dots"><span></span><span></span><span></span></span><span>Loading page…</span></div>
+          <img class="sv-img hidden" id="sv-img" alt="Sheet music page" onload="svImgLoaded()" onerror="svImgError()" />
+          <div class="sv-error hidden" id="sv-error">⚠ Failed to load page</div>
+        </div>
+        <button class="sv-ask-btn" onclick="askAboutPage()">💬 Ask about this page</button>
+      </div>
+    </div>
+  </aside>
+
+</div>
 
 <script>
-// ═══ Particles ═══════════════════════════════════════════
-(function(){
-  const c=document.getElementById('bg-canvas'),x=c.getContext('2d');
-  function r(){c.width=innerWidth;c.height=innerHeight;}r();
-  window.addEventListener('resize',r);
-  const P=Array.from({length:38},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.8+0.4,vy:-(Math.random()*0.35+0.08),vx:(Math.random()-.5)*.12,a:Math.random()*.12+.03,da:(Math.random()>.5?.0006:-.0006)}));
-  function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.a+=p.da;if(p.a>.15||p.a<.02)p.da*=-1;if(p.y<-10){p.y=c.height+10;p.x=Math.random()*c.width;}if(p.x<-10)p.x=c.width+10;if(p.x>c.width+10)p.x=-10;x.beginPath();x.arc(p.x,p.y,p.r,0,Math.PI*2);x.fillStyle=`rgba(147,197,253,${p.a})`;x.fill();});requestAnimationFrame(f);}f();
-})();
-
 // ═══ State ═══════════════════════════════════════════════
-let isReady=false, conversationHistory=[], activeSheetId=null, activePiece=null, activeSheetPages=0, pianoVisible=false;
+let isReady=false, conversationHistory=[], activeSheetId=null, activePiece=null, activeSheetPages=0, pianoVisible=false, libraryNames=[], lastAnalysis=null;
 const PROGRESS_KEY='musicianator_v2';
 const playedNoteKeys=new Set();
 
@@ -321,85 +379,134 @@ function saveProgress(p){localStorage.setItem(PROGRESS_KEY,JSON.stringify(p));}
 function trackPiece(n){const p=loadProgress();if(!p.pieces.includes(n))p.pieces.push(n);saveProgress(p);renderProgress();}
 function trackQuestion(){const p=loadProgress();p.questions=(p.questions||0)+1;saveProgress(p);renderProgress();}
 function trackQuiz(score,total){const p=loadProgress();p.quizzes=(p.quizzes||0)+1;if(!p.bestScores)p.bestScores={};const pct=Math.round(score/total*100);if(!p.bestScores[pr.topic]||pct>p.bestScores[pr.topic])p.bestScores[pr.topic]=pct;saveProgress(p);renderProgress();renderBestScores();}
-function resetProgress(){saveProgress({questions:0,quizzes:0,pieces:[]});renderProgress();}
+function resetProgress(){saveProgress({questions:0,quizzes:0,pieces:[]});renderProgress();renderRecentActivity();}
 function renderProgress(){
   const p=loadProgress();
   document.getElementById('stat-questions').textContent=p.questions||0;
   document.getElementById('stat-pieces').textContent=(p.pieces||[]).length;
   document.getElementById('stat-quizzes').textContent=p.quizzes||0;
-  const el=document.getElementById('recent-pieces');
-  el.innerHTML=(p.pieces||[]).slice(-5).reverse().map(n=>`<div class="recent-piece" onclick="selectPiece('${n.replace(/'/g,"\\'")}')"">♪ ${n}</div>`).join('');
+  const me=document.getElementById('metric-explored'); if(me)me.textContent=(p.pieces||[]).length;
 }
 function renderBestScores(){
   const p=loadProgress(),el=document.getElementById('best-scores');
-  if(!el||!p.bestScores)return;
+  if(!el)return;
   const entries=Object.entries(p.bestScores||{});
   if(!entries.length){el.innerHTML='';return;}
   el.innerHTML='<div class="best-scores-title">🏆 Best Scores</div>'+entries.map(([t,s])=>`<div class="best-score-item"><span>${t}</span><span class="best-score-val">${s}%</span></div>`).join('');
+}
+function renderRecentActivity(){
+  const p=loadProgress(),el=document.getElementById('recent-activity');
+  if(!el)return;
+  const pieces=(p.pieces||[]).slice(-6).reverse();
+  if(!pieces.length){
+    el.innerHTML='<div class="empty-inline"><span class="ei-ico">🎼</span><div><strong>Nothing yet</strong><span>Open a piece to start building your history.</span></div></div>';
+    return;
+  }
+  el.innerHTML=pieces.map(n=>`<button class="activity-item" onclick="selectPiece('${n.replace(/'/g,"\\'")}')"><span class="ai-dot">♪</span><span class="ai-name">${n}</span><span class="ai-go">→</span></button>`).join('');
 }
 
 // ═══ Status / Library ════════════════════════════════════
 async function checkStatus(){
   try{
     const data=await fetch('/status').then(r=>r.json());
-    const dot=document.getElementById('status-dot'),text=document.getElementById('status-text'),badge=document.getElementById('loading-status'),list=document.getElementById('pdf-list');
+    const dot=document.getElementById('status-dot'),text=document.getElementById('status-text');
+    const libStatus=document.getElementById('library-status'),count=document.getElementById('library-count');
     if(data.ready){
       isReady=true;
-      dot.className='status-dot online';text.textContent=`Ready · ${data.chunks} passages indexed`;
-      badge.className='status-badge ready';badge.textContent=`✓ ${data.chunks} passages indexed`;
-      list.innerHTML='';
-      data.pdf_names.forEach(name=>{
-        const clean=name.replace('.pdf','');
-        const li=document.createElement('li');
-        li.innerHTML=`<span class="pdf-name" onclick="selectPiece('${clean.replace(/'/g,"\\'")}')" title="Chat about ${clean}">${clean}</span><button class="pdf-view-btn" onclick="openLibraryViewer('${name.replace(/'/g,"\\'")}')" title="View sheet music">👁</button>`;
-        list.appendChild(li);
-      });
+      dot.className='status-dot online'; text.textContent=`Ready · ${data.chunks} passages`;
+      libStatus.classList.add('hidden');
+      count.textContent=(data.pdf_names||[]).length;
+      libraryNames=data.pdf_names||[];
+      document.getElementById('metric-scores').textContent=(data.pdf_names||[]).length;
+      document.getElementById('metric-passages').textContent=data.chunks||0;
+      renderLibrary(libraryNames);
     } else {
-      dot.className='status-dot loading-dot';text.textContent=data.progress||'Indexing…';
-      badge.textContent=data.progress||'Indexing…';setTimeout(checkStatus,2000);
+      dot.className='status-dot loading-dot'; text.textContent=data.progress||'Indexing…';
+      libStatus.textContent=data.progress||'Indexing…';
+      setTimeout(checkStatus,2000);
     }
   }catch(e){setTimeout(checkStatus,3000);}
 }
 
+function renderLibrary(names){
+  const list=document.getElementById('library-list');
+  list.innerHTML=names.map(name=>{
+    const clean=name.replace('.pdf','');
+    const esc=clean.replace(/'/g,"\\'"), escFile=name.replace(/'/g,"\\'");
+    const thumb=`/pdf-page?source=library&name=${encodeURIComponent(name)}&page=0`;
+    return `<div class="lib-card" data-name="${clean.toLowerCase()}" onclick="selectPiece('${esc}')">
+      <div class="lib-thumb">
+        <div class="thumb-ph"><span></span><span></span><span></span><span></span></div>
+        <img loading="lazy" src="${thumb}" alt="" onload="this.classList.add('loaded')" onerror="this.remove()"/>
+      </div>
+      <div class="lib-card-info">
+        <span class="lib-card-name">${clean}</span>
+        <span class="lib-card-tag">𝄞 Sheet music</span>
+      </div>
+      <button class="lib-view ghost-icon" onclick="event.stopPropagation();openLibraryViewer('${escFile}')" title="View score">👁</button>
+    </div>`;
+  }).join('');
+}
+
+function filterLibrary(q){
+  const query=(q||'').trim().toLowerCase();
+  const cards=document.querySelectorAll('.lib-card');
+  let shown=0;
+  cards.forEach(c=>{const match=c.dataset.name.includes(query);c.style.display=match?'':'none';if(match)shown++;});
+  document.getElementById('library-empty').classList.toggle('hidden',shown>0||!query);
+}
+
 // ═══ Tabs ════════════════════════════════════════════════
 function switchTab(tab){
-  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
   document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('hidden',p.id!==`tab-${tab}`));
   if(tab==='practice')renderBestScores();
 }
 
-// ═══ Sheet Viewer ═════════════════════════════════════════
-const sv={source:null,identifier:null,page:0,totalPages:1,name:''};
+// ═══ Dashboard vs Chat view ══════════════════════════════
+function enterChatView(){
+  document.getElementById('dashboard').classList.add('hidden');
+  document.getElementById('messages').classList.remove('hidden');
+}
+function quickAnalyze(){const s=document.getElementById('library-search');s.focus();s.classList.add('pulse');setTimeout(()=>s.classList.remove('pulse'),900);}
+function quickLearn(){const ta=document.getElementById('user-input');ta.value='Explain the circle of fifths and how key signatures work.';autoResize(ta);ta.focus();}
+function quickChords(){if(!pianoVisible)togglePiano();}
+function quickUpload(){document.getElementById('file-input').click();}
+function fillChip(btn){const ta=document.getElementById('user-input');ta.value=btn.textContent;autoResize(ta);ta.focus();}
 
+// ═══ Context Panel ════════════════════════════════════════
+const sv={source:null,identifier:null,page:0,totalPages:1,name:''};
+let cpOpen=false, cpTab='insights';
+
+function openContextPanel(tab){
+  cpOpen=true; cpTab=tab||cpTab;
+  document.getElementById('context-panel').classList.remove('hidden');
+  document.getElementById('app-root').classList.add('panel-open');
+  document.getElementById('panel-btn').classList.add('active');
+  switchCP(cpTab);
+}
+function closeContextPanel(){
+  cpOpen=false;
+  document.getElementById('context-panel').classList.add('hidden');
+  document.getElementById('app-root').classList.remove('panel-open');
+  document.getElementById('panel-btn').classList.remove('active');
+}
+function toggleContextPanel(){cpOpen?closeContextPanel():openContextPanel(cpTab);}
+function switchCP(tab){
+  cpTab=tab;
+  document.querySelectorAll('.cp-tab').forEach(b=>b.classList.toggle('active',b.dataset.cp===tab));
+  document.getElementById('cp-insights').classList.toggle('hidden',tab!=='insights');
+  document.getElementById('cp-score').classList.toggle('hidden',tab!=='score');
+}
+
+// ═══ Sheet Viewer (Score tab) ═════════════════════════════
 function openViewer(source,identifier,name,totalPages){
   sv.source=source; sv.identifier=identifier; sv.name=name; sv.totalPages=totalPages; sv.page=0;
-  document.getElementById('sv-title').textContent=name;
-  document.getElementById('sheet-viewer').classList.remove('hidden');
-  document.getElementById('app-root').classList.add('viewer-open');
-  document.getElementById('viewer-btn').classList.add('active');
+  document.getElementById('cp-score-empty').classList.add('hidden');
+  document.getElementById('cp-score-content').classList.remove('hidden');
+  openContextPanel('score');
   loadSVPage(0);
 }
-
-function closeViewer(){
-  document.getElementById('sheet-viewer').classList.add('hidden');
-  document.getElementById('app-root').classList.remove('viewer-open');
-  document.getElementById('viewer-btn').classList.remove('active');
-}
-
-function toggleViewer(){
-  const viewer=document.getElementById('sheet-viewer');
-  if(viewer.classList.contains('hidden')){
-    // If we have an active piece or sheet, open it; otherwise do nothing but show hint
-    if(sv.source&&sv.name){
-      viewer.classList.remove('hidden');
-      document.getElementById('app-root').classList.add('viewer-open');
-      document.getElementById('viewer-btn').classList.add('active');
-    }
-  } else {
-    closeViewer();
-  }
-}
-
 async function openLibraryViewer(pdfFilename){
   try{
     const data=await fetch(`/pdf-info?source=library&name=${encodeURIComponent(pdfFilename)}`).then(r=>r.json());
@@ -407,64 +514,101 @@ async function openLibraryViewer(pdfFilename){
     openViewer('library',pdfFilename,pdfFilename.replace('.pdf',''),data.pages);
   }catch(e){console.error('Viewer error',e);}
 }
-
-function openUploadViewer(){
-  if(!activeSheetId||!activePiece)return;
-  openViewer('upload',activeSheetId,activePiece,activeSheetPages||1);
-}
-
+function openUploadViewer(){if(!activeSheetId||!activePiece)return;openViewer('upload',activeSheetId,activePiece,activeSheetPages||1);}
 function loadSVPage(pageNum){
   const img=document.getElementById('sv-img'),load=document.getElementById('sv-loading'),err=document.getElementById('sv-error');
   img.classList.add('hidden'); err.classList.add('hidden'); load.classList.remove('hidden');
-  load.innerHTML='<span class="typing-dots"><span></span><span></span><span></span></span><span>Loading page…</span>';
-  let url;
-  if(sv.source==='upload') url=`/pdf-page?source=upload&sheet_id=${encodeURIComponent(sv.identifier)}&page=${pageNum}`;
-  else url=`/pdf-page?source=library&name=${encodeURIComponent(sv.identifier)}&page=${pageNum}`;
+  let url=sv.source==='upload'
+    ?`/pdf-page?source=upload&sheet_id=${encodeURIComponent(sv.identifier)}&page=${pageNum}`
+    :`/pdf-page?source=library&name=${encodeURIComponent(sv.identifier)}&page=${pageNum}`;
   img.src=url; sv.page=pageNum;
   document.getElementById('sv-page-info').textContent=`Page ${pageNum+1} of ${sv.totalPages}`;
   document.getElementById('sv-prev').disabled=pageNum===0;
   document.getElementById('sv-next').disabled=pageNum>=sv.totalPages-1;
 }
-
 function svImgLoaded(){document.getElementById('sv-loading').classList.add('hidden');document.getElementById('sv-img').classList.remove('hidden');}
 function svImgError(){document.getElementById('sv-loading').classList.add('hidden');document.getElementById('sv-error').classList.remove('hidden');}
 function goPage(d){const n=sv.page+d;if(n>=0&&n<sv.totalPages)loadSVPage(n);}
+function askAboutPage(){const ta=document.getElementById('user-input');ta.value=`What can you tell me about page ${sv.page+1} of "${sv.name}"?`;autoResize(ta);switchTab('chat');ta.focus();}
+function askAboutPiece(){const ta=document.getElementById('user-input');ta.value=`Tell me about "${activePiece||sv.name||'this piece'}".`;autoResize(ta);switchTab('chat');ta.focus();}
 
-function askAboutPage(){
-  const ta=document.getElementById('user-input');
-  ta.value=`What can you tell me about page ${sv.page+1} of "${sv.name}"?`;
-  autoResize(ta);
-  switchTab('chat');
-  ta.focus();
+// ═══ Insights rendering ═══════════════════════════════════
+const CONCEPTS_BY_STYLE={
+  jazz:['Seventh chords','ii–V–I','Swing rhythm','Tritone substitution','Modal interchange'],
+  classical:['Voice leading','Cadences','Sonata form','Counterpoint','Functional harmony'],
+  ragtime:['Syncopation','Stride bass','Sectional form','Secondary dominants'],
+  blues:['12-bar form','Dominant 7ths','Blue notes','Call & response'],
+  pop:['Diatonic chords','Verse–chorus form','Pedal tones','Hooks'],
+  default:['Key signatures','Chord function','Phrasing','Scales & modes','Cadences']
+};
+function conceptsFor(style){
+  const s=(style||'').toLowerCase();
+  for(const k of Object.keys(CONCEPTS_BY_STYLE)){if(k!=='default'&&s.includes(k))return CONCEPTS_BY_STYLE[k];}
+  return CONCEPTS_BY_STYLE.default;
 }
+function complexityFromDifficulty(d){
+  const v=(d||'').toLowerCase();
+  if(v.includes('begin'))return{pct:30,label:'Approachable'};
+  if(v.includes('adv'))return{pct:88,label:'Advanced harmony'};
+  if(v.includes('inter'))return{pct:60,label:'Moderate'};
+  return{pct:50,label:'Estimating…'};
+}
+function renderInsights(name,data){
+  lastAnalysis=data;
+  document.getElementById('cp-insights-empty').classList.add('hidden');
+  document.getElementById('cp-insights-content').classList.remove('hidden');
+  document.getElementById('insight-piece-name').textContent=name;
+  const fields=[
+    {l:'Key',v:data.key,i:'🎼'},{l:'Time',v:data.time_signature,i:'⏱'},
+    {l:'Tempo',v:data.tempo,i:'🎚'},{l:'Style',v:data.style,i:'🎷'},
+    {l:'Composer',v:data.composer,i:'✍️'},{l:'Year',v:data.year,i:'📅'}
+  ];
+  const grid=document.getElementById('insight-grid');
+  grid.innerHTML=fields.map(f=>`<div class="ig-item${f.v?'':' ig-empty'}"><span class="ig-ico">${f.i}</span><div class="ig-text"><span class="ig-label">${f.l}</span><span class="ig-value">${f.v||'Not noted'}</span></div></div>`).join('');
+  if(data.difficulty){
+    const cls=(data.difficulty||'').toLowerCase();
+    grid.innerHTML+=`<div class="ig-item ig-wide"><span class="ig-ico">📈</span><div class="ig-text"><span class="ig-label">Difficulty</span><span class="diff-badge diff-${cls}">${data.difficulty}</span></div></div>`;
+  }
+  const cx=complexityFromDifficulty(data.difficulty);
+  document.getElementById('complexity-fill').style.width=cx.pct+'%';
+  document.getElementById('complexity-label').textContent=cx.label;
+  const concepts=conceptsFor(data.style);
+  document.getElementById('concept-chips').innerHTML=concepts.map(c=>`<button class="concept-chip" onclick="fillChipText('Explain ${c.replace(/'/g,"")} in the context of ${name.replace(/'/g,"")}')">${c}</button>`).join('');
+  const obs=[];
+  if(data.key)obs.push(`written in ${data.key}`);
+  if(data.style)obs.push(`a ${data.style.toLowerCase()} piece`);
+  if(data.sections&&data.sections.length)obs.push(`structured as ${data.sections.join('–')}`);
+  document.getElementById('aic-body').textContent=obs.length
+    ?`"${name}" is ${obs.join(', ')}. Ask the tutor to dig into its harmony, form, or performance notes.`
+    :`Ask the tutor about the harmony, form, or key relationships in "${name}".`;
+}
+function fillChipText(t){const ta=document.getElementById('user-input');ta.value=t;autoResize(ta);switchTab('chat');ta.focus();}
 
-// ═══ Piece Selection + Analysis ══════════════════════════
+// ═══ Piece Selection ══════════════════════════════════════
 async function selectPiece(name){
   activePiece=name; activeSheetId=null; conversationHistory=[];
+  document.querySelectorAll('.lib-card').forEach(c=>c.classList.toggle('active',c.dataset.name===name.toLowerCase()));
   document.getElementById('sheet-info').classList.add('hidden');
-  document.getElementById('active-sheet-badge').classList.add('hidden');
-  const panel=document.getElementById('analysis-panel');
-  panel.classList.remove('hidden');
-  document.getElementById('analysis-piece-name').textContent=name;
-  document.getElementById('analysis-grid').innerHTML='';
-  document.getElementById('sections-row').innerHTML='';
-  document.getElementById('analysis-loading').classList.remove('hidden');
-  trackPiece(name); loadSuggestedQuestions(name); switchTab('chat');
-  appendMessage('assistant','').innerHTML=`<p>📖 Analyzing <strong>${name}</strong> — ask me anything! Use the 👁 button to view the score.</p>`;
+  document.getElementById('topbar-title').textContent=name;
+  trackPiece(name); loadSuggestedQuestions(name); switchTab('chat'); enterChatView();
+  document.getElementById('messages').innerHTML='';
+  appendMessage('assistant','').innerHTML=`<p>📖 Analyzing <strong>${name}</strong> — ask me anything! Open <strong>Insights</strong> or the <strong>Score</strong> tab on the right for details. 𝄞</p>`;
+  // Insights panel
+  openContextPanel('insights');
+  document.getElementById('cp-insights-empty').classList.add('hidden');
+  document.getElementById('cp-insights-content').classList.remove('hidden');
+  document.getElementById('insight-piece-name').textContent=name;
+  document.getElementById('insight-loading').classList.remove('hidden');
+  // Score tab preload
+  try{
+    const info=await fetch(`/pdf-info?source=library&name=${encodeURIComponent(name+'.pdf')}`).then(r=>r.json());
+    if(!info.error){sv.source='library';sv.identifier=name+'.pdf';sv.name=name;sv.totalPages=info.pages;sv.page=0;document.getElementById('cp-score-empty').classList.add('hidden');document.getElementById('cp-score-content').classList.remove('hidden');loadSVPage(0);}
+  }catch(_){}
   try{
     const data=await fetch('/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({piece_name:name})}).then(r=>r.json());
-    document.getElementById('analysis-loading').classList.add('hidden');
-    renderAnalysis(name,data);
-  }catch(_){document.getElementById('analysis-loading').classList.add('hidden');}
-}
-
-function renderAnalysis(name,data){
-  const fields=[{l:'Key',v:data.key},{l:'Time',v:data.time_signature},{l:'Tempo',v:data.tempo},{l:'Style',v:data.style},{l:'Composer',v:data.composer},{l:'Year',v:data.year}];
-  const grid=document.getElementById('analysis-grid');
-  grid.innerHTML=fields.filter(f=>f.v).map(f=>`<div class="analysis-item"><span class="analysis-label">${f.l}</span><span class="analysis-value">${f.v}</span></div>`).join('');
-  if(data.difficulty){const cls=(data.difficulty||'').toLowerCase();grid.innerHTML+=`<div class="analysis-item"><span class="analysis-label">Difficulty</span><span class="difficulty-badge diff-${cls}">${data.difficulty}</span></div>`;}
-  const se=document.getElementById('sections-row');
-  if(data.sections?.length)se.innerHTML=data.sections.map(s=>`<span class="section-tag">${s}</span>`).join('');
+    document.getElementById('insight-loading').classList.add('hidden');
+    renderInsights(name,data);
+  }catch(_){document.getElementById('insight-loading').classList.add('hidden');}
 }
 
 // ═══ Upload ═══════════════════════════════════════════════
@@ -486,28 +630,32 @@ async function uploadFile(file){
     document.getElementById('sheet-pages').textContent=`${data.pages} page${data.pages!==1?'s':''} loaded`;
     document.getElementById('sheet-info').classList.remove('hidden');
     se.className='upload-status hidden';
-    document.getElementById('active-sheet-name').textContent=activePiece;
-    document.getElementById('active-sheet-badge').classList.remove('hidden');
-    const panel=document.getElementById('analysis-panel');
-    panel.classList.remove('hidden');
-    document.getElementById('analysis-piece-name').textContent=activePiece;
-    document.getElementById('analysis-loading').classList.remove('hidden');
-    trackPiece(activePiece); loadSuggestedQuestions(activePiece);
-    appendMessage('assistant','').innerHTML=`<p>I've loaded <strong>${activePiece}</strong> (${data.pages} page${data.pages!==1?'s':''}). Click the 👁 button to view the score alongside our chat! 𝄞</p>`;
+    document.getElementById('topbar-title').textContent=activePiece;
+    trackPiece(activePiece); loadSuggestedQuestions(activePiece); switchTab('chat'); enterChatView();
+    document.getElementById('messages').innerHTML='';
+    appendMessage('assistant','').innerHTML=`<p>I've loaded <strong>${activePiece}</strong> (${data.pages} page${data.pages!==1?'s':''}). Open the <strong>Score</strong> tab to view it, or <strong>Insights</strong> for the analysis. 𝄞</p>`;
+    // Score preload
+    sv.source='upload';sv.identifier=activeSheetId;sv.name=activePiece;sv.totalPages=data.pages;sv.page=0;
+    document.getElementById('cp-score-empty').classList.add('hidden');document.getElementById('cp-score-content').classList.remove('hidden');
+    openContextPanel('insights');
+    document.getElementById('cp-insights-empty').classList.add('hidden');
+    document.getElementById('cp-insights-content').classList.remove('hidden');
+    document.getElementById('insight-piece-name').textContent=activePiece;
+    document.getElementById('insight-loading').classList.remove('hidden');
+    loadSVPage(0);
     try{
       const ad=await fetch('/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({piece_name:activePiece,sheet_id:activeSheetId})}).then(r=>r.json());
-      document.getElementById('analysis-loading').classList.add('hidden');
-      renderAnalysis(activePiece,ad);
-    }catch(_){document.getElementById('analysis-loading').classList.add('hidden');}
+      document.getElementById('insight-loading').classList.add('hidden');
+      renderInsights(activePiece,ad);
+    }catch(_){document.getElementById('insight-loading').classList.add('hidden');}
   }catch(_){se.className='upload-status error';se.textContent='Upload failed.';}
 }
 
 function clearSheet(){
-  if(sv.source==='upload')closeViewer();
+  if(sv.source==='upload'){sv.source=null;document.getElementById('cp-score-content').classList.add('hidden');document.getElementById('cp-score-empty').classList.remove('hidden');}
   activeSheetId=null; activePiece=null; activeSheetPages=0; conversationHistory=[];
   document.getElementById('sheet-info').classList.add('hidden');
-  document.getElementById('active-sheet-badge').classList.add('hidden');
-  document.getElementById('analysis-panel').classList.add('hidden');
+  document.getElementById('topbar-title').textContent='Musici𝄞nator';
   document.getElementById('suggested-strip').classList.add('hidden');
   document.getElementById('file-input').value='';
 }
@@ -526,94 +674,62 @@ function sendChip(btn){document.getElementById('user-input').value=btn.textConte
 
 // ═══ Piano Keyboard ═══════════════════════════════════════
 const NOTE_PC={'C':0,'C#':1,'Db':1,'D':2,'D#':3,'Eb':3,'E':4,'Fb':4,'F':5,'F#':6,'Gb':6,'G':7,'G#':8,'Ab':8,'A':9,'A#':10,'Bb':10,'B':11,'Cb':11};
-const CHORD_IVS={'':[ 0,4,7],'maj':[0,4,7],'M':[0,4,7],'m':[0,3,7],'min':[0,3,7],'dim':[0,3,6],'aug':[0,4,8],'5':[0,7],'6':[0,4,7,9],'m6':[0,3,7,9],'7':[0,4,7,10],'maj7':[0,4,7,11],'M7':[0,4,7,11],'m7':[0,3,7,10],'min7':[0,3,7,10],'dim7':[0,3,6,9],'m7b5':[0,3,6,10],'9':[0,4,7,10,2],'maj9':[0,4,7,11,2],'m9':[0,3,7,10,2],'add9':[0,4,7,2],'sus2':[0,2,7],'sus4':[0,5,7],'sus':[0,5,7]};
-
+const CHORD_IVS={'':[0,4,7],'maj':[0,4,7],'M':[0,4,7],'m':[0,3,7],'min':[0,3,7],'dim':[0,3,6],'aug':[0,4,8],'5':[0,7],'6':[0,4,7,9],'m6':[0,3,7,9],'7':[0,4,7,10],'maj7':[0,4,7,11],'M7':[0,4,7,11],'m7':[0,3,7,10],'min7':[0,3,7,10],'dim7':[0,3,6,9],'m7b5':[0,3,6,10],'9':[0,4,7,10,2],'maj9':[0,4,7,11,2],'m9':[0,3,7,10,2],'add9':[0,4,7,2],'sus2':[0,2,7],'sus4':[0,5,7],'sus':[0,5,7]};
 function parseChord(s){
-  if(!s)return null;
-  s=s.split('/')[0].trim();
-  let root='',q='';
-  if(s.length>=2&&(s[1]==='#'||s[1]==='b')){root=s.slice(0,2);q=s.slice(2);}
-  else{root=s[0]||'';q=s.slice(1);}
+  if(!s)return null; s=s.split('/')[0].trim(); let root='',q='';
+  if(s.length>=2&&(s[1]==='#'||s[1]==='b')){root=s.slice(0,2);q=s.slice(2);}else{root=s[0]||'';q=s.slice(1);}
   if(!(root in NOTE_PC))return null;
   const ivs=(CHORD_IVS[q]??CHORD_IVS['']).map(i=>((i%12)+12)%12);
   return{rootPc:NOTE_PC[root],intervals:ivs};
 }
-
-// Build 3-octave piano: C3 to C6 (22 white keys)
 function buildPiano(){
-  const W=30,BW=18,WH=90,BH=56;
+  const W=30,BW=18,WH=92,BH=58;
   const ol=[{s:0,n:'C',w:true,wi:0},{s:1,n:'C#',w:false,wa:0},{s:2,n:'D',w:true,wi:1},{s:3,n:'D#',w:false,wa:1},{s:4,n:'E',w:true,wi:2},{s:5,n:'F',w:true,wi:3},{s:6,n:'F#',w:false,wa:3},{s:7,n:'G',w:true,wi:4},{s:8,n:'G#',w:false,wa:4},{s:9,n:'A',w:true,wi:5},{s:10,n:'A#',w:false,wa:5},{s:11,n:'B',w:true,wi:6}];
-  const c=document.getElementById('piano-keys');
-  let h='';
+  const c=document.getElementById('piano-keys'); let h='';
   [3,4,5].forEach(oct=>{
-    const off=(oct-3)*7; // white key offset for this octave
+    const off=(oct-3)*7;
     ol.forEach(n=>{
-      const midi=oct*12+n.s;
       const noteName=n.n+oct;
       if(n.w){
-        const l=(off+n.wi)*W;
-        const isPlayed=playedNoteKeys.has(noteName);
+        const l=(off+n.wi)*W, isPlayed=playedNoteKeys.has(noteName);
         h+=`<div class="pkey pkey-w${isPlayed?' pk-played':''}" data-name="${noteName}" style="left:${l}px;width:${W-1}px;height:${WH}px" onclick="onPianoKey(this)" title="${noteName}">${n.n==='C'?`<span class="pk-label">C${oct}</span>`:''}</div>`;
       } else {
-        const l=(off+n.wa+1)*W-Math.round(BW/2);
-        const isPlayed=playedNoteKeys.has(noteName);
+        const l=(off+n.wa+1)*W-Math.round(BW/2), isPlayed=playedNoteKeys.has(noteName);
         h+=`<div class="pkey pkey-b${isPlayed?' pk-played':''}" data-name="${noteName}" style="left:${l}px;width:${BW}px;height:${BH}px" onclick="event.stopPropagation();onPianoKey(this)" title="${noteName}"></div>`;
       }
     });
   });
-  // Final C6
-  const c6Left=21*W, c6Name='C6', c6Played=playedNoteKeys.has(c6Name);
-  h+=`<div class="pkey pkey-w${c6Played?' pk-played':''}" data-name="${c6Name}" style="left:${c6Left}px;width:${W-1}px;height:${WH}px" onclick="onPianoKey(this)" title="${c6Name}"><span class="pk-label">C6</span></div>`;
+  const c6Name='C6', c6Played=playedNoteKeys.has(c6Name);
+  h+=`<div class="pkey pkey-w${c6Played?' pk-played':''}" data-name="${c6Name}" style="left:${21*W}px;width:${W-1}px;height:${WH}px" onclick="onPianoKey(this)" title="${c6Name}"><span class="pk-label">C6</span></div>`;
   c.style.width=(22*W)+'px'; c.style.height=WH+'px'; c.innerHTML=h;
 }
-
-// Key click: toggle played state + append note name to main chat textarea
 function onPianoKey(el){
-  const noteName=el.dataset.name; // e.g. "C4", "F#3"
-  if(el.classList.contains('pk-played')){
-    // Toggle off (remove from played set; note stays in textarea)
-    el.classList.remove('pk-played');
-    playedNoteKeys.delete(noteName);
-  } else {
-    // Toggle on: add to played set + append to main textarea
-    el.classList.add('pk-played');
-    playedNoteKeys.add(noteName);
-    const ta=document.getElementById('user-input');
-    const v=ta.value;
-    ta.value=(v&&v.slice(-1)!==' '?v+' ':v)+noteName;
-    autoResize(ta);
-    ta.focus();
+  const noteName=el.dataset.name;
+  if(el.classList.contains('pk-played')){el.classList.remove('pk-played');playedNoteKeys.delete(noteName);}
+  else{
+    el.classList.add('pk-played'); playedNoteKeys.add(noteName);
+    const ta=document.getElementById('user-input'); const v=ta.value;
+    ta.value=(v&&v.slice(-1)!==' '?v+' ':v)+noteName; autoResize(ta); ta.focus();
   }
-  // Update chord input for visual reference (just the note letter)
-  const noteOnly=noteName.replace(/\d/g,'');
-  document.getElementById('chord-input').value=noteOnly;
+  document.getElementById('chord-input').value=noteName.replace(/\d/g,'');
 }
-
 let chdTimer;
-function onChordInput(v){clearTimeout(chdTimer);chdTimer=setTimeout(()=>{if(v.trim())highlightChord(v.trim());else clearHighlights(false);},280);}
-
+function onChordInput(v){clearTimeout(chdTimer);chdTimer=setTimeout(()=>{if(v.trim())highlightChord(v.trim());else{document.querySelectorAll('.pkey').forEach(k=>k.classList.remove('pk-root','pk-tone'));document.getElementById('chord-display').textContent='';}},280);}
 function highlightChord(name){
-  // Clear chord highlights but NOT played notes
   document.querySelectorAll('.pkey').forEach(k=>k.classList.remove('pk-root','pk-tone'));
   const p=parseChord(name); if(!p)return;
   document.querySelectorAll('.pkey').forEach(k=>{
-    const pc=parseInt(k.dataset.name.match(/\d+$/)?.[0])*12; // unused, just use name
-    const noteOnly=k.dataset.name.replace(/\d/g,'');
-    const notePc=NOTE_PC[noteOnly]; if(notePc===undefined)return;
+    const noteOnly=k.dataset.name.replace(/\d/g,''); const notePc=NOTE_PC[noteOnly]; if(notePc===undefined)return;
     const off=((notePc-p.rootPc)+12)%12;
-    if(off===0)k.classList.add('pk-root');
-    else if(p.intervals.includes(off))k.classList.add('pk-tone');
+    if(off===0)k.classList.add('pk-root'); else if(p.intervals.includes(off))k.classList.add('pk-tone');
   });
   document.getElementById('chord-display').textContent=name;
 }
-
 function clearHighlights(ci=true){
   document.querySelectorAll('.pkey').forEach(k=>k.classList.remove('pk-root','pk-tone','pk-played'));
-  playedNoteKeys.clear();
-  document.getElementById('chord-display').textContent='';
+  playedNoteKeys.clear(); document.getElementById('chord-display').textContent='';
   if(ci){document.getElementById('chord-input').value='';if(pianoVisible)buildPiano();}
 }
-
 function togglePiano(){
   pianoVisible=!pianoVisible;
   const w=document.getElementById('piano-widget'),b=document.getElementById('piano-btn');
@@ -624,20 +740,17 @@ function togglePiano(){
 // ═══ Chat ════════════════════════════════════════════════
 function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,160)+'px';}
 function handleKeydown(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}}
-
-const AVT=`<svg viewBox="0 0 28 28" fill="none"><rect x="2" y="17" width="3" height="9" rx="0.8" fill="#60a5fa"/><rect x="7" y="13" width="3" height="13" rx="0.8" fill="#93c5fd"/><rect x="12" y="15" width="3" height="11" rx="0.8" fill="#60a5fa"/><path d="M18 14 C18 11 20.5 8 23 7 C21.5 9 21.5 11 22.5 13 C23 14 22 16.5 20 16.5 C18.8 16.5 18 15.5 18 14Z" fill="#bfdbfe" stroke="#60a5fa" stroke-width="0.6"/><line x1="18" y1="14" x2="18" y2="24" stroke="#93c5fd" stroke-width="1.2" stroke-linecap="round"/><circle cx="18" cy="23.5" r="1.5" fill="#60a5fa"/></svg>`;
-
+const AVT=`<svg viewBox="0 0 28 28" fill="none"><rect x="2" y="17" width="3" height="9" rx="1" fill="currentColor" opacity="0.55"/><rect x="7" y="13" width="3" height="13" rx="1" fill="currentColor" opacity="0.8"/><rect x="12" y="15" width="3" height="11" rx="1" fill="currentColor"/><path d="M18 14 C18 11 20.5 8 23 7 C21.5 9 21.5 11 22.5 13 C23 14 22 16.5 20 16.5 C18.8 16.5 18 15.5 18 14Z" fill="currentColor" opacity="0.9"/><line x1="18" y1="14" x2="18" y2="24" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="18" cy="23.5" r="1.5" fill="currentColor"/></svg>`;
 function appendMessage(role,_){
+  enterChatView();
   const msgs=document.getElementById('messages'),div=document.createElement('div');
   div.className=`message ${role}`;
   div.innerHTML=role==='assistant'?`<div class="avatar">${AVT}</div><div class="bubble"></div>`:`<div class="bubble"></div>`;
   msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;return div.querySelector('.bubble');
 }
-
 function renderMarkdown(t){
   return t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\*(.*?)\*/g,'<em>$1</em>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/^#{1,3}\s+(.+)$/gm,'<strong>$1</strong>').replace(/\n\n/g,'</p><p>').replace(/\n/g,'<br>');
 }
-
 async function sendMessage(){
   const input=document.getElementById('user-input'),text=input.value.trim();if(!text)return;
   const btn=document.getElementById('send-btn');btn.disabled=true;input.disabled=true;
@@ -662,13 +775,11 @@ async function sendMessage(){
 
 // ═══ Practice ════════════════════════════════════════════
 const pr={topic:'key signatures',topicLabel:'🎵 Key Signatures',difficulty:'intermediate',sessionLength:5,qIdx:0,score:0,times:[],results:[],qStartTime:null,displayTimer:null,currentQ:null,hintShown:false,answered:false};
-
-function selectTopic(btn){document.querySelectorAll('.topic-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');pr.topic=btn.dataset.id;pr.topicLabel=btn.querySelector('span').textContent;}
-function selectDifficulty(btn){document.querySelectorAll('.diff-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');pr.difficulty=btn.dataset.d;}
-function selectLength(btn){document.querySelectorAll('.length-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');pr.sessionLength=parseInt(btn.dataset.n);}
+function selectTopic(btn){document.querySelectorAll('.topic-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');pr.topic=btn.dataset.id;pr.topicLabel=btn.querySelector('span:last-child').textContent;}
+function selectDifficulty(btn){btn.parentElement.querySelectorAll('.seg-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');pr.difficulty=btn.dataset.d;}
+function selectLength(btn){btn.parentElement.querySelectorAll('.seg-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');pr.sessionLength=parseInt(btn.dataset.n);}
 function showSetup(){showScreen('practice-setup');clearInterval(pr.displayTimer);}
 function showScreen(id){['practice-setup','practice-session','practice-results'].forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id));}
-
 async function startPractice(){
   pr.qIdx=0;pr.score=0;pr.times=[];pr.results=[];pr.answered=false;
   showScreen('practice-session');
@@ -677,39 +788,27 @@ async function startPractice(){
   document.getElementById('feedback-card').classList.add('hidden');
   await loadQuestion();
 }
-
 async function loadQuestion(){
   document.getElementById('q-loading').classList.remove('hidden');
   document.getElementById('pr-question').textContent='';
-  document.getElementById('pr-answer').value='';
-  document.getElementById('pr-answer').disabled=false;
-  document.getElementById('pr-submit').disabled=false;
+  document.getElementById('pr-answer').value='';document.getElementById('pr-answer').disabled=false;document.getElementById('pr-submit').disabled=false;
   document.getElementById('feedback-card').classList.add('hidden');
   document.getElementById('hint-btn').classList.remove('hidden');
-  document.getElementById('hint-text').classList.add('hidden');
-  document.getElementById('hint-text').textContent='';
-  pr.hintShown=false;pr.answered=false;
-  updateSessionHUD();
+  document.getElementById('hint-text').classList.add('hidden');document.getElementById('hint-text').textContent='';
+  pr.hintShown=false;pr.answered=false;updateSessionHUD();
   try{
     const data=await fetch('/quiz',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:pr.topic,difficulty:pr.difficulty})}).then(r=>r.json());
-    pr.currentQ=data;
-    document.getElementById('q-loading').classList.add('hidden');
-    document.getElementById('pr-question').textContent=data.question;
-    startQTimer();
-    document.getElementById('pr-answer').focus();
+    pr.currentQ=data;document.getElementById('q-loading').classList.add('hidden');
+    document.getElementById('pr-question').textContent=data.question;startQTimer();document.getElementById('pr-answer').focus();
   }catch(_){document.getElementById('q-loading').classList.add('hidden');document.getElementById('pr-question').textContent='Failed to load. Try again.';}
 }
-
 function startQTimer(){clearInterval(pr.displayTimer);pr.qStartTime=performance.now();pr.displayTimer=setInterval(()=>{const s=(performance.now()-pr.qStartTime)/1000;document.getElementById('q-timer').textContent=s.toFixed(1)+'s';},100);}
-
 function updateSessionHUD(){
   document.getElementById('pr-score').textContent=`${pr.score}/${pr.qIdx}`;
   document.getElementById('pr-qnum').textContent=`Q ${pr.qIdx+1}/${pr.sessionLength}`;
   document.getElementById('pr-prog-fill').style.width=`${(pr.qIdx/pr.sessionLength)*100}%`;
 }
-
 function showHint(){if(!pr.currentQ||pr.hintShown)return;pr.hintShown=true;document.getElementById('hint-text').textContent=pr.currentQ.hint||'No hint available.';document.getElementById('hint-text').classList.remove('hidden');document.getElementById('hint-btn').classList.add('hidden');}
-
 async function submitAnswer(){
   if(pr.answered||!pr.currentQ)return;
   const userAns=document.getElementById('pr-answer').value.trim();if(!userAns)return;
@@ -735,21 +834,19 @@ async function submitAnswer(){
     updateSessionHUD();
   }catch(_){fb.className='feedback-card';document.getElementById('fb-result').textContent='Error. Try again.';document.getElementById('next-btn').classList.remove('hidden');}
 }
-
 function nextQuestion(){pr.qIdx++;if(pr.qIdx>=pr.sessionLength){showResults();return;}loadQuestion();}
-
 function showResults(){
   clearInterval(pr.displayTimer);trackQuiz(pr.score,pr.sessionLength);showScreen('practice-results');
   const pct=Math.round(pr.score/pr.sessionLength*100);
   document.getElementById('results-emoji').textContent=pct>=90?'🏆':pct>=70?'🎉':pct>=50?'😊':'💪';
-  document.getElementById('results-big-score').innerHTML=`<span class="big-pct" style="color:${pct>=70?'#6ee7b7':pct>=50?'#fcd34d':'#fca5a5'}">${pct}%</span><span class="big-label">${pr.score} of ${pr.sessionLength} correct</span>`;
+  document.getElementById('results-big-score').innerHTML=`<span class="big-pct" style="color:${pct>=70?'#4ade80':pct>=50?'#fbbf24':'#f87171'}">${pct}%</span><span class="big-label">${pr.score} of ${pr.sessionLength} correct</span>`;
   const avg=pr.times.length?pr.times.reduce((a,b)=>a+b,0)/pr.times.length:0,best=pr.times.length?Math.min(...pr.times):0;
   document.getElementById('results-stats-grid').innerHTML=`<div class="rs"><span class="rs-val">${avg.toFixed(1)}s</span><span class="rs-lbl">Avg Time</span></div><div class="rs"><span class="rs-val">${best.toFixed(1)}s</span><span class="rs-lbl">Best Time</span></div><div class="rs"><span class="rs-val">${pr.topicLabel}</span><span class="rs-lbl">Topic</span></div><div class="rs"><span class="rs-val">${pr.difficulty}</span><span class="rs-lbl">Level</span></div>`;
   document.getElementById('results-review').innerHTML=pr.results.map((r,i)=>`<div class="review-item ${r.ok?'rev-ok':'rev-no'}"><span class="rev-num">Q${i+1}</span><span class="rev-q">${r.q}</span><span class="rev-ans">${r.ok?'✓':'✗'} ${r.correct_ans}</span></div>`).join('');
 }
 
 // ═══ Init ════════════════════════════════════════════════
-renderProgress();renderBestScores();checkStatus();
+renderProgress();renderBestScores();renderRecentActivity();checkStatus();
 </script>
 </body>
 </html>

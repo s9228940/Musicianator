@@ -304,7 +304,7 @@ Return JSON with exactly these fields:
 
 Topic guidance:
 - key signatures: ask about number of sharps/flats, which notes are altered, relative keys
-- chord progressions: ask about chord names in a key, what Roman numerals resolve to, common progressions
+- chord progressions: ask about chord names in a key, what Roman numerals resolve to, common progressions. CRITICAL: always state the expected chord quality explicitly so the answer is unambiguous. For jazz progressions (e.g. ii-V-I), you MUST specify that the chords are SEVENTH chords — a ii-V-I in C major is Dm7-G7-Cmaj7, NOT Dm-G-C. Phrase the question like "Spell the ii-V-I progression in C major using seventh chords" so the student knows to include the sevenths. For basic diatonic triad questions, say "triads" explicitly
 - intervals: ask about naming intervals between two notes, quality (major/minor/perfect), semitone count
 - scales and modes: ask about scale construction, mode names, which notes belong in a scale
 - rhythm and time signatures: ask about note values, beats per measure, rhythm patterns
@@ -373,29 +373,57 @@ def analyze():
         relevant = search(piece_name, top_k=6, min_score=0.2)
         context = "\n\n".join(relevant)
 
+    # Look up accurate factual info (composer, year, style) via web search.
+    # The score text is most reliable for key/time/tempo; the web is most
+    # reliable for composer/year/style, which the model otherwise hallucinates.
+    web_info = ""
+    try:
+        web_resp = client.responses.create(
+            model="gpt-4o",
+            tools=[{"type": "web_search_preview"}],
+            input=(
+                f"Find accurate, factual information about the musical piece or song "
+                f"titled \"{piece_name}\". Report: the composer(s) / songwriter(s), the "
+                f"year it was written or first published, and its musical style or genre. "
+                f"Be concise and only state facts you can verify. If you cannot find "
+                f"reliable information, say 'No reliable information found.'"
+            ),
+        )
+        web_info = (web_resp.output_text or "").strip()
+    except Exception as e:
+        print(f"Analyze web search failed: {e}")
+        web_info = ""
+
     prompt = f"""Analyze the musical piece: "{piece_name}"
 
-Context from library:
-{context if context else "Use your music knowledge."}
+Text extracted from the actual sheet music (MOST reliable source for key, time signature, and any tempo marking that is literally printed on the score):
+{context if context else "No score text available."}
 
-Return a JSON object with these fields (null if genuinely unknown):
+Verified information from a web search (MOST reliable source for composer, year, and style):
+{web_info if web_info else "No web information available."}
+
+Return a JSON object with these fields. Use null when you genuinely do not know — DO NOT guess, invent, or approximate:
 {{
-  "key": "e.g. C# Minor",
-  "time_signature": "e.g. 4/4",
-  "tempo": "e.g. Adagio",
+  "key": "e.g. C# Minor — infer from the score's key signature/notes",
+  "time_signature": "e.g. 4/4 — from the score",
+  "tempo": "the tempo marking ACTUALLY printed on the score (e.g. 'Adagio', 'Medium Swing', '♩=120'); use null if no tempo marking appears in the score text — never invent one",
   "difficulty": "Beginner" or "Intermediate" or "Advanced",
   "sections": ["A", "B", "A'"],
-  "composer": "e.g. Beethoven",
-  "style": "e.g. Classical, Jazz, Ragtime",
-  "year": "e.g. 1801"
+  "composer": "use the verified web search info; null if it is uncertain or conflicting",
+  "style": "e.g. Jazz, Classical, Ragtime — prefer the verified web info",
+  "year": "the composition/publication year from the verified web info; null if uncertain"
 }}
-Return ONLY valid JSON, no markdown."""
+
+Rules:
+- tempo: only report a marking that appears in the score text. If none is present, return null.
+- composer and year: trust the verified web search info above over your own memory. If neither the score nor the web gives reliable info, return null rather than guessing.
+- Return ONLY valid JSON, no markdown."""
 
     try:
         response = client.chat.completions.create(
             model="gpt-4o",
             messages=[{"role": "user", "content": prompt}],
-            temperature=0.2,
+            temperature=0.1,
             response_format={"type": "json_object"},
         )
         result = json.loads(response.choices[0].message.content)

@@ -14,24 +14,21 @@ PDFs in project root are indexed in a daemon thread on startup. Embeddings cache
 ## API Endpoints
 - `/chat` — streaming GPT-4o with RAG context; accepts `sheet_id` for uploaded PDF context
 - `/upload` — PDF upload, stores extracted text in `uploaded_sheets` dict, returns `sheet_id`
-- `/analyze` — GPT-4o JSON mode; returns key, time_sig, tempo, difficulty, sections, composer, style, year
+- `/analyze` — first does an OpenAI Responses-API web search (web_search_preview) for accurate composer/year/style, then a GPT-4o JSON call; returns key, time_sig, tempo, difficulty, sections, composer, style, year. Prompt forbids inventing tempo (null unless printed in score text). See [openai-web-search](openai-web-search.md).
 - `/suggest` — GPT-4o-mini; returns 4 piece-specific suggested questions
 - `/quiz` — GPT-4o JSON mode; generates timed practice question for a topic+difficulty
 - `/check` — GPT-4o-mini JSON mode; checks student answer leniently (enharmonics, paraphrases)
 - `/status` — indexing progress + pdf_names list
 
 ## UI Architecture
-Two main tabs: Chat and Practice.
-- Chat: piano keyboard widget (2-octave C4-C6, chord highlighting), AI suggested questions strip, analysis sidebar panel, progress tracking (localStorage key `musicianator_v2`).
-- Practice: setup screen (topic/difficulty/length) → session screen (timer, question card, answer input, hint, feedback) → results screen (score %, avg time, best time, review list).
+Two main tabs: Chat and Practice. Layout: left sidebar | main | right context panel.
+- Sidebar: library search (filters `.lib-card` by `data-name`), upload zone, library cards with lazy real PDF thumbnails (img src=/pdf-page page=0, onerror falls back to CSS staff placeholder), pinned progress block at bottom (sidebar uses internal scroll on `.library-list`, NOT whole-sidebar scroll).
+- Chat: dashboard home-state shown when `conversationHistory` empty (welcome card w/ score count, quick actions, suggested chips that fill input, recent activity) — `enterChatView()` swaps dashboard→messages on first message/piece select. Piano keyboard widget (3-octave C3–C6, clicking keys appends note names to chat input + green pk-played toggle, chord highlighting). AI suggested-question strip (these auto-send). Progress in localStorage `musicianator_v2`.
+- Right context panel: tabbed Insights | Score. Insights = analysis (key/time/tempo/difficulty grid + estimated chord-complexity meter + suggested concept chips + AI insight card). Score = the PDF page viewer (/pdf-page + /pdf-info nav). Opened via topbar Insights btn, library 👁, or auto on piece select.
 
-## Background Effects (CSS+Canvas)
-- `#bg-canvas`: JS canvas particle system (38 particles, blue tinted, float upward)
-- `.bg-staff`: repeating-linear-gradient creating 5-line staff groups (opacity 0.032)
-- `.glow-orbs`: 3 fixed radial-gradient divs with blur+animation (opacity 0.05-0.13)
-- `.fn` (float-notes): unicode music symbols (♩♪♫♬𝄞𝄢) with floatNote keyframe animation
-
-**Why:** User requested Spotify/Ableton/Notion aesthetic — keep all effects VERY subtle (<0.13 opacity) to maintain minimalist feel.
+## Design aesthetic
+Refined Notion/Linear/Spotify/Ableton dark theme. Background is ONLY subtle `.bg-staff` (repeating staff lines ~0.018 opacity) + `.bg-vignette`. The earlier canvas particles, glow-orbs, and floating-note elements were REMOVED in the redesign — the design brief explicitly said avoid flashy/neon/gaming. Keep music-themed touches understated (staff-line dividers, 𝄞 watermark, piano-key motifs).
+**Why:** redesign brief wanted premium/understated, not flashy. Don't reintroduce heavy glow/particles.
 
 ## Practice flow
 `pr` object holds state: topic, difficulty, sessionLength, qIdx, score, times[], results[].

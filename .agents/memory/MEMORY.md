@@ -1,1 +1,2 @@
 - [Musicianator project](musicianator.md) — Flask+OpenAI RAG music tutor; key architecture and design decisions.
+- [OpenAI web search](openai-web-search.md) — use Responses API web_search_preview to stop the model hallucinating facts (composer/year); search first, JSON call second.
