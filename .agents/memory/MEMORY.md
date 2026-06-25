@@ -1,0 +1,1 @@
+- [Musicianator project](musicianator.md) — Flask+OpenAI RAG music tutor; key architecture and design decisions.

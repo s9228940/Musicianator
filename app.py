@@ -285,6 +285,80 @@ Instructions:
     return Response(stream_with_context(generate()), content_type="text/plain; charset=utf-8")
 
 
+@app.route("/quiz", methods=["POST"])
+def quiz():
+    data = request.json
+    topic = data.get("topic", "key signatures")
+    difficulty = data.get("difficulty", "intermediate")
+
+    prompt = f"""Generate a music theory quiz question about "{topic}" at {difficulty} level.
+
+Return JSON with exactly these fields:
+{{
+  "question": "the question (clear and specific)",
+  "answer": "the correct answer (concise)",
+  "hint": "a helpful hint without giving away the answer",
+  "explanation": "brief explanation of why this is the answer (1-2 sentences)"
+}}
+
+Topic guidance:
+- key signatures: ask about number of sharps/flats, which notes are altered, relative keys
+- chord progressions: ask about chord names in a key, what Roman numerals resolve to, common progressions
+- intervals: ask about naming intervals between two notes, quality (major/minor/perfect), semitone count
+- scales and modes: ask about scale construction, mode names, which notes belong in a scale
+- rhythm and time signatures: ask about note values, beats per measure, rhythm patterns
+- note names: ask about note positions on the staff, ledger lines, enharmonic equivalents
+- chord types: ask about chord spelling (what notes are in a chord), chord quality identification
+
+Make sure the answer is unambiguous and the question is answerable in 1-3 words or a short phrase.
+Return ONLY valid JSON."""
+
+    try:
+        response = client.chat.completions.create(
+            model="gpt-4o",
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.85,
+            response_format={"type": "json_object"},
+        )
+        return jsonify(json.loads(response.choices[0].message.content))
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route("/check", methods=["POST"])
+def check():
+    data = request.json
+    question = data.get("question", "")
+    correct = data.get("correct_answer", "")
+    user = data.get("user_answer", "")
+
+    prompt = f"""Check if this music theory answer is correct. Be lenient — accept enharmonic equivalents, alternate spellings, reasonable paraphrases.
+
+Question: {question}
+Correct answer: {correct}
+Student's answer: {user}
+
+Examples of acceptable equivalents:
+- "Bb" = "B flat" = "B♭"
+- "C# major" = "Db major" (enharmonic)
+- "4 sharps" is correct if answer is "F#, C#, G#, D#" and vice versa
+- Minor variations in wording are fine
+
+Return JSON: {{"correct": true/false, "feedback": "short encouraging message (1 sentence)"}}
+Return ONLY valid JSON."""
+
+    try:
+        response = client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.1,
+            response_format={"type": "json_object"},
+        )
+        return jsonify(json.loads(response.choices[0].message.content))
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
 @app.route("/analyze", methods=["POST"])
 def analyze():
     data = request.json
